@@ -97,7 +97,7 @@ hosted Vazirmatn. Font files retain the SIL OFL license. Asset provenance is in
 `keycloak/themes/fanasa/provenance.json`.
 
 The `template.ftl` override comes from the deployed Keycloak **26.4.7** bundled
-`keycloak.v2` template; only the logo and favicon markup is changed. Compare it
+`keycloak.v2` template with Fanasa branding and a password-change link. Compare it
 with the bundled template when upgrading Keycloak. Password, error, session and
 alternate authentication flows remain inherited.
 
@@ -106,6 +106,14 @@ For the Persian Fanasa installation set `loginTheme=fanasa`,
 `defaultLocale=fa`. This prevents an English browser preference from selecting
 English; translations also support English if explicitly enabled later.
 The authenticated account/admin consoles have independent themes.
+
+The Fanasa login page links to the same-origin password-change page; Keycloak
+handles re-authentication, password validation and the update through its
+`UPDATE_PASSWORD` application-initiated action. The page returns no
+authorization code or token. Include `gateway/password-change.nginx.conf` in
+the public and private SSO virtual hosts and publish the accompanying HTML
+and JavaScript to `/site/fanasa-sso-password-change`. The exact static
+locations can be served without proxying the Account Console.
 
 Back up the mounted theme before updating it. Restart Keycloak to clear template
 caches and clear only `/opt/keycloak/data/tmp/kc-gzip-cache` if old static assets

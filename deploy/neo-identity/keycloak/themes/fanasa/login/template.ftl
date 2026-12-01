@@ -228,6 +228,14 @@
 
         <#nested "form">
 
+        <#if realm.name == "fanasa" && (pageId!'') == "login" && ((client.clientId)!'') != "account-console">
+          <div class="${properties.kcMarginTopClass!}">
+            <a id="kc-change-password" href="/realms/fanasa/account/password-change" target="_blank" rel="noopener noreferrer">
+              ${msg("updatePasswordTitle")}
+            </a>
+          </div>
+        </#if>
+
         <#if auth?has_content && auth.showTryAnotherWayLink()>
           <form id="kc-select-try-another-way-form" action="${url.loginAction}" method="post" novalidate="novalidate">
               <input type="hidden" name="tryAnotherWay" value="on"/>
