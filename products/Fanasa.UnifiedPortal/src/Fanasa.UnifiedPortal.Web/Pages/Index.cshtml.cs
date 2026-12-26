@@ -22,7 +22,7 @@ public sealed class IndexModel(IPlatformCatalogClient catalog, IServiceDiscovery
         await LoadPageAsync(tenantId, cancellationToken);
         return new JsonResult(new { status = Status.ToString(), organizations = Organizations,
             activeOrganizationId = ActiveOrganizationId, activeOrganizationName = ActiveOrganizationName,
-            products = Products.Select(x => new WorkspaceProductCard(x.Id, x.Key, x.DisplayName, x.Center, SafeProductUrl(x.Url))).ToArray(),
+            products = Products.Select(x => new WorkspaceProductCard(x.Id, x.Key, x.DisplayName, x.Center, SafeProductUrl(x.Url), ProductDomain(x.Center))).ToArray(),
             message = Message, presentation = Presentation,
             serviceCatalog = ServiceCatalog });
     }
@@ -80,13 +80,20 @@ public sealed class IndexModel(IPlatformCatalogClient catalog, IServiceDiscovery
     public static Guid? SelectOrganization(IReadOnlyCollection<PlatformOrganizationView> organizations, Guid? requested)
         => PlatformWorkspace.SelectOrganization(organizations, requested);
 
+    public static string ProductDomain(string? center) => center switch
+    {
+        "fanasa.bonyan" or "fanasa.cloud" or "fanasa.asman" or "fanasa.kerane"
+            or "fanasa.rayan" or "fanasa.dejan" or "fanasa.ayin" or "fanasa.didban" => "زیرساخت",
+        _ => "کسب‌وکار"
+    };
+
     public static string? SafeProductUrl(string? url) => Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && uri.Scheme is "https" or "http" && string.IsNullOrEmpty(uri.UserInfo) ? uri.AbsoluteUri : null;
 }
 
 // Browser allow-list: central registry records can contain internal metadata and
 // arbitrary attributes. Never serialize the transport entity into an AJAX response.
-public sealed record WorkspaceProductCard(Guid Id, string Key, string DisplayName, string Center, string? Url);
+public sealed record WorkspaceProductCard(Guid Id, string Key, string DisplayName, string Center, string? Url, string Domain);
 
 public sealed record WorkspacePresentation(string CountLabel, string OrganizationPlaceholder, string EmptyTitle, bool NeedsSignIn)
 {

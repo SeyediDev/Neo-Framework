@@ -1,80 +1,4 @@
 (() => {
-    const cards = [...document.querySelectorAll('.center-card')];
-    const search = document.getElementById('center-search');
-    const count = document.getElementById('visible-count');
-    const noResults = document.getElementById('no-results');
-    const clearSearch = document.getElementById('center-search-clear');
-    const resetFilters = document.getElementById('center-filter-reset');
-    const summary = document.getElementById('center-filter-summary');
-    const filterButtons = [...document.querySelectorAll('[data-filter]')];
-    const toggles = [...document.querySelectorAll('.center-toggle')];
-    let filter = 'all';
-    const normalize = text => String(text ?? '').normalize('NFKC')
-        .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک')
-        .replace(/[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '')
-        .replace(/[\u200c\u200d]/g, ' ').replace(/\s+/g, ' ').trim().toLocaleLowerCase('fa-IR');
-    const filterCenters = () => {
-        const query = normalize(search?.value);
-        const terms = query ? query.split(' ') : [];
-        let shown = 0;
-        cards.forEach(card => {
-            const text = normalize(card.dataset.search);
-            const matches = (filter === 'all' || card.dataset.state === filter) && terms.every(term => text.includes(term));
-            card.hidden = !matches;
-            // A live query opens the matching rows so their services stay visible.
-            if (matches && query) card.classList.add('is-open');
-            if (matches) shown++;
-        });
-        const total = shown.toLocaleString('fa-IR');
-        if (count) count.textContent = total;
-        if (noResults) noResults.hidden = shown !== 0;
-        if (clearSearch) clearSearch.hidden = !search?.value;
-        if (summary) {
-            const category = filter === 'all' ? '' : ' در گروه «' + filterButtons.find(button => button.dataset.filter === filter)?.textContent.trim() + '»';
-            const phrase = query ? ' برای «' + search.value.trim() + '»' : '';
-            summary.textContent = total + ' مرکز' + category + phrase + ' نمایش داده می‌شود.';
-        }
-    };
-    const selectFilter = value => {
-        filter = value;
-        filterButtons.forEach(button => {
-            const selected = button.dataset.filter === filter;
-            button.classList.toggle('is-active', selected);
-            button.setAttribute('aria-pressed', String(selected));
-        });
-        filterCenters();
-    };
-    const clearQuery = () => {
-        if (!search) return;
-        search.value = '';
-        filterCenters();
-        search.focus();
-    };
-    globalThis.FanasaCenterFilter = filterCenters;
-    search?.addEventListener('input', filterCenters);
-    search?.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && search.value) {
-            event.preventDefault();
-            clearQuery();
-        }
-    });
-    clearSearch?.addEventListener('click', clearQuery);
-    resetFilters?.addEventListener('click', () => {
-        if (search) search.value = '';
-        selectFilter('all');
-        search?.focus();
-    });
-    filterButtons.forEach(button => button.addEventListener('click', () => selectFilter(button.dataset.filter)));
-    // Accordion: one row per capability centre; the row button expands its published services.
-    toggles.forEach(toggle => toggle.addEventListener('click', () => {
-        const row = toggle.closest('.center-card');
-        if (!row) return;
-        const open = !row.classList.contains('is-open');
-        row.classList.toggle('is-open', open);
-        toggle.setAttribute('aria-expanded', String(open));
-    }));
-    filterCenters();
-
     const panel = document.getElementById('workspace');
     const form = document.getElementById('organization-form');
     if (!form) return;
@@ -101,6 +25,9 @@
         for (const card of cards) {
             const name = card.querySelector('h3')?.textContent || '';
             card.hidden = !normalizeProductName(name).includes(query);
+        }
+        for (const section of grid.querySelectorAll('.product-domain')) {
+            section.hidden = !section.querySelector('.product-card:not([hidden])');
         }
         productSearchControls.hidden = cards.length === 0;
         productSearchStatus.hidden = cards.length === 0 || cards.some(card => !card.hidden);
@@ -133,14 +60,6 @@
             return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
         } catch { return null; }
     };
-    // Official centre names and mark assets (wwwroot/brand/center-<key>-mark-color.svg).
-    const centerNames = {
-        'fanasa.abrgan': 'ابرگان', 'fanasa.karavan': 'کاروان', 'fanasa.kavan': 'کاوان',
-        'fanasa.peyvand': 'پیوند', 'fanasa.dana': 'دانا', 'fanasa.bonyan': 'بنیان',
-        'fanasa.cloud': 'ابر فن‌آسا', 'fanasa.asman': 'آسمان', 'fanasa.kerane': 'کرانه',
-        'fanasa.rayan': 'رایان', 'fanasa.dejan': 'دژان', 'fanasa.ayin': 'آیین',
-        'fanasa.didban': 'دیده‌بان', 'fanasa.tarazu': 'ترازو'
-    };
     const centerMarkAsset = value => {
         let key = String(value ?? '');
         if (key.startsWith('fanasa.')) key = key.slice('fanasa.'.length);
@@ -156,36 +75,47 @@
             contextName.textContent = data.activeOrganizationName || data.presentation.organizationPlaceholder;
         }
         grid.replaceChildren();
-        data.products.forEach(product => {
-            const card = textElement('article', 'product-card', '');
-            const mark = textElement('span', 'product-mark', '');
-            mark.setAttribute('aria-hidden', 'true');
-            const asset = centerMarkAsset(product.center);
-            if (asset) {
-                const image = document.createElement('img');
-                image.src = '/brand/center-' + asset + '-mark-color.svg';
-                image.alt = '';
-                image.width = 36;
-                image.height = 36;
-                image.loading = 'lazy';
-                mark.append(image);
-            } else mark.textContent = '◈';
-            card.append(mark);
-            const details = textElement('div', 'product-details', '');
-            details.append(textElement('h3', '', product.displayName),
-                textElement('p', 'product-center', centerNames[product.center] || data.activeOrganizationName || ''));
-            card.append(details);
-            const url = safeUrl(product.url);
-            if (url) {
-                const link = textElement('a', 'product-open', 'ورود به سامانه ↗');
-                link.href = url;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                link.setAttribute('aria-label', 'ورود به ' + product.displayName);
-                card.append(link);
-            } else card.append(textElement('span', 'unavailable-link', 'نشانی سامانه هنوز آماده نیست'));
-            grid.append(card);
-        });
+        const domains = new Map();
+        for (const product of data.products) {
+            const domain = product.domain || 'کسب‌وکار';
+            if (!domains.has(domain)) domains.set(domain, []);
+            domains.get(domain).push(product);
+        }
+        for (const [domain, products] of [...domains].sort(([a], [b]) => Number(a === 'زیرساخت') - Number(b === 'زیرساخت'))) {
+            const section = textElement('section', 'product-domain', '');
+            const cards = textElement('div', 'product-grid', '');
+            section.append(textElement('h2', '', domain), cards);
+            grid.append(section);
+            for (const product of products) {
+                const card = textElement('article', 'product-card', '');
+                const mark = textElement('span', 'product-mark', '');
+                mark.setAttribute('aria-hidden', 'true');
+                const asset = centerMarkAsset(product.center);
+                if (asset) {
+                    const image = document.createElement('img');
+                    image.src = '/brand/center-' + asset + '-mark-color.svg';
+                    image.alt = '';
+                    image.width = 36;
+                    image.height = 36;
+                    image.loading = 'lazy';
+                    mark.append(image);
+                } else mark.textContent = '◈';
+                card.append(mark);
+                const details = textElement('div', 'product-details', '');
+                details.append(textElement('h3', '', product.displayName));
+                card.append(details);
+                const url = safeUrl(product.url);
+                if (url) {
+                    const link = textElement('a', 'product-open', 'ورود به سامانه ↗');
+                    link.href = url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.setAttribute('aria-label', 'ورود به ' + product.displayName);
+                    card.append(link);
+                } else card.append(textElement('span', 'unavailable-link', 'در دسترس نیست'));
+                cards.append(card);
+            }
+        }
         panel.dataset.status = data.status;
         status.textContent = data.message;
         status.classList.toggle('is-error', ['NotConfigured', 'Forbidden', 'Unavailable'].includes(data.status));
@@ -200,7 +130,6 @@
         if (data.activeOrganizationId) url.searchParams.set('tenantId', data.activeOrganizationId);
         else url.searchParams.delete('tenantId');
         history.replaceState(null, '', url);
-        globalThis.FanasaServiceCatalog?.render(data.serviceCatalog);
     };
     const load = async () => {
         const id = ++requestId;
@@ -214,7 +143,6 @@
         }, workspaceTimeoutMs);
         const requested = select ? select.value : (new URL(location.href).searchParams.get('tenantId') || '');
         globalThis.FanasaPortalNavigation?.setOrganization(null);
-        globalThis.FanasaServiceCatalog?.invalidate();
         panel.setAttribute('aria-busy', 'true');
         refresh.disabled = true;
         if (select) submit.disabled = select.disabled = true;
@@ -246,7 +174,6 @@
             emptyDescription.textContent = 'با تازه‌سازی فهرست دوباره تلاش کنید.';
             login.hidden = true;
             productCount.textContent = 'دریافت ناموفق';
-            globalThis.FanasaServiceCatalog?.failed();
         } finally {
             clearTimeout(timeout);
             if (id === requestId) {

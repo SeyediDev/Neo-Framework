@@ -28,6 +28,12 @@ class Element {
             toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name)
         };
     }
+    querySelectorAll(selector) {
+        const descendants = this.children.flatMap(child => [child, ...child.querySelectorAll(selector)]);
+        return descendants.filter(child => selector === 'h3' ? child.tag === 'h3'
+            : child.className === selector.split(':')[0].slice(1) && (!selector.includes(':not') || !child.hidden));
+    }
+    querySelector(selector) { return this.querySelectorAll(selector)[0]; }
     addEventListener(name, callback) { this.listeners[name] = callback; }
     append(...children) { this.children.push(...children); }
     add(option) { this.append(option); if (option.selected) this.value = option.value; }
@@ -47,7 +53,7 @@ function setup(options = {}) {
     const ids = ['center-search', 'center-search-clear', 'center-filter-reset', 'center-filter-summary',
         'visible-count', 'no-results', 'workspace', 'organization-form',
         'organization-select', 'organization-submit', 'workspace-refresh', 'workspace-status',
-        'product-grid', 'workspace-empty', 'empty-title', 'empty-description', 'product-count', 'workspace-login'];
+        'product-search', 'product-search-controls', 'product-search-status', 'product-grid', 'workspace-empty', 'empty-title', 'empty-description', 'product-count', 'workspace-login'];
     const elements = Object.fromEntries(ids.map(id => [id, new Element(id === 'organization-select' ? 'select' : 'div')]));
     if (options.anonymous) delete elements['organization-form'];
     elements['organization-select'].replaceChildren(new Option('انتخاب', ''), new Option('سازمان', 'tenant-a', false, true));
@@ -349,162 +355,44 @@ test('an expired session retains the server sign-in state without showing old li
     assert.equal(app.elements['workspace-refresh'].disabled, false);
 });
 
-test('center search normalizes Arabic letters, half-spaces and Latin casing', () => {
-    const app = setup({ centers: [
-        { search: 'هوش كد AI', state: 'active' },
-        { search: 'مدیریت کار', state: 'upcoming' },
-        { search: 'فن‌آسا', state: 'active' }
-    ] });
-    for (const [query, expected] of [[' هوش کد ai ', 0], ['مديريت كار', 1], ['فن آسا', 2]]) {
-        app.elements['center-search'].value = query;
-        app.elements['center-search'].dispatch('input');
-        assert.deepEqual(app.cards.map(card => card.hidden), app.cards.map((_, index) => index !== expected));
-        assert.equal(app.elements['visible-count'].textContent, (1).toLocaleString('fa-IR'));
-        assert.equal(app.elements['no-results'].hidden, true);
-    }
-});
-
-test('center state filters combine with search and update pressed/empty states', () => {
-    const app = setup({ centers: [
-        { search: 'مرکز هوش', state: 'active' },
-        { search: 'مرکز زیرساخت', state: 'upcoming' }
-    ] });
-    app.elements['center-search'].value = 'هوش';
-    app.elements['center-search'].dispatch('input');
-    app.buttons[2].dispatch('click');
-    assert.deepEqual(app.cards.map(card => card.hidden), [true, true]);
-    assert.equal(app.elements['no-results'].hidden, false);
-    assert.equal(app.elements['visible-count'].textContent, (0).toLocaleString('fa-IR'));
-    assert.deepEqual(app.buttons.map(button => button.attributes['aria-pressed']), ['false', 'false', 'true']);
-    assert.equal(app.buttons[2].classList.contains('is-active'), true);
-    app.elements['center-search'].value = '';
-    app.elements['center-search'].dispatch('input');
-    assert.deepEqual(app.cards.map(card => card.hidden), [true, false]);
-    app.buttons[0].dispatch('click');
-    assert.deepEqual(app.cards.map(card => card.hidden), [false, false]);
-    assert.equal(app.elements['no-results'].hidden, true);
-    assert.deepEqual(app.buttons.map(button => button.attributes['aria-pressed']), ['true', 'false', 'false']);
-});
-
-test('Persian search ignores diacritics, tatweel and repeated spaces with terms in any order', () => {
-    const app = setup({ centers: [
-        { search: 'مُديريّت   کار هوشـمند فن‌آسا', state: 'active' },
-        { search: 'مدیریت قرارداد', state: 'upcoming' }
-    ] });
-    for (const query of ['هوشمند مدیریت', ' آسا   فن ', 'كَار مُديريت']) {
-        app.elements['center-search'].value = query;
-        app.elements['center-search'].dispatch('input');
-        assert.deepEqual(app.cards.map(card => card.hidden), [false, true]);
-    }
-    assert.equal(app.requests.length, 0);
-});
-
-test('clear search restores matching centers without discarding the chosen category', () => {
-    const app = setup({ centers: [
-        { search: 'هوش', state: 'active' }, { search: 'هوش', state: 'upcoming' }
-    ] });
-    assert.equal(app.elements['center-search-clear'].hidden, true);
-    app.buttons[1].dispatch('click');
-    app.elements['center-search'].value = 'ناموجود';
-    app.elements['center-search'].dispatch('input');
-    assert.equal(app.elements['center-search-clear'].hidden, false);
-    assert.equal(app.elements['no-results'].hidden, false);
-    app.elements['center-search-clear'].dispatch('click');
-    assert.equal(app.elements['center-search'].value, '');
-    assert.equal(app.elements['center-search'].focused, true);
-    assert.equal(app.elements['center-search-clear'].hidden, true);
-    assert.equal(app.elements['no-results'].hidden, true);
-    assert.deepEqual(app.cards.map(card => card.hidden), [false, true]);
-    assert.equal(app.buttons[1].attributes['aria-pressed'], 'true');
-    assert.match(app.elements['center-filter-summary'].textContent, /۱ مرکز در گروه «active»/);
-    assert.equal(app.requests.length, 0);
-});
-
-test('empty results recovery clears both query and category, restores count and search focus', () => {
-    const app = setup({ centers: [
-        { search: 'هوش', state: 'active' }, { search: 'ابر', state: 'upcoming' }
-    ] });
-    app.buttons[2].dispatch('click');
-    app.elements['center-search'].value = 'هوش';
-    app.elements['center-search'].dispatch('input');
-    assert.match(app.elements['center-filter-summary'].textContent, /۰ مرکز.*upcoming.*هوش/);
-    app.elements['center-filter-reset'].dispatch('click');
-    assert.deepEqual(app.cards.map(card => card.hidden), [false, false]);
-    assert.equal(app.elements['center-search'].value, '');
-    assert.equal(app.elements['center-search'].focused, true);
-    assert.equal(app.elements['center-search-clear'].hidden, true);
-    assert.equal(app.elements['no-results'].hidden, true);
-    assert.equal(app.elements['center-filter-summary'].textContent, '۲ مرکز نمایش داده می‌شود.');
-    assert.deepEqual(app.buttons.map(button => button.attributes['aria-pressed']), ['true', 'false', 'false']);
-    assert.equal(app.requests.length, 0);
-});
-
-test('Escape clears only the query and does not consume unrelated keys or an empty Escape', () => {
-    const app = setup({ centers: [{ search: 'ابر', state: 'upcoming' }] });
-    app.buttons[2].dispatch('click');
-    app.elements['center-search'].value = 'هوش';
-    app.elements['center-search'].dispatch('input');
-    let prevented = 0;
-    const key = name => app.elements['center-search'].dispatch('keydown', { key: name, preventDefault() { prevented++; } });
-    key('Enter');
-    assert.equal(app.elements['center-search'].value, 'هوش');
-    key('Escape');
-    assert.equal(app.elements['center-search'].value, '');
-    assert.equal(app.elements['center-search'].focused, true);
-    assert.equal(app.buttons[2].attributes['aria-pressed'], 'true');
-    assert.equal(app.cards[0].hidden, false);
-    key('Escape');
-    assert.equal(prevented, 1);
-    assert.equal(app.requests.length, 0);
-});
-
-test('search count and summary refresh when catalog metadata changes', () => {
-    const app = setup({ centers: [{ search: 'ابر', state: 'active' }] });
-    app.elements['center-search'].value = 'پایگاه داده';
-    app.elements['center-search'].dispatch('input');
-    assert.equal(app.cards[0].hidden, true);
-    app.cards[0].dataset.search = 'ابر پایگاه داده';
-    // Reapply the current query after the service metadata is refreshed.
-    app.elements['center-search'].dispatch('input');
-    assert.equal(app.cards[0].hidden, false);
-    assert.equal(app.elements['visible-count'].textContent, '۱');
-    assert.match(app.elements['center-filter-summary'].textContent, /۱ مرکز.*پایگاه داده/);
-    assert.equal(app.requests.length, 0);
-});
-
-test('anonymous visitors can search and reset without a signed-in organization form', () => {
-    const app = setup({ anonymous: true, centers: [{ search: 'ابر فن آسا', state: 'upcoming' }] });
-    app.elements['center-search'].value = 'ناموجود';
-    app.elements['center-search'].dispatch('input');
-    assert.equal(app.elements['no-results'].hidden, false);
-    app.elements['center-filter-reset'].dispatch('click');
-    assert.equal(app.cards[0].hidden, false);
-    assert.equal(app.elements['center-filter-summary'].textContent, '۱ مرکز نمایش داده می‌شود.');
-    assert.equal(app.elements['center-search'].focused, true);
-    assert.equal(app.requests.length, 0);
-});
-
-test('workspace refresh on the home alias retains center search, filter and unrelated URL state', async () => {
-    const app = setup({ location: 'https://portal.test/Index?tenantId=tenant-a&view=compact#centers', centers: [
-        { search: 'هوش', state: 'active' }, { search: 'هوش', state: 'upcoming' }
-    ] });
-    app.elements['center-search'].value = 'هوش';
-    app.elements['center-search'].dispatch('input');
-    app.buttons[1].dispatch('click');
+test('workspace refresh retains unrelated URL state', async () => {
+    const app = setup({ location: 'https://portal.test/Index?tenantId=tenant-a&view=compact#workspace' });
     const pending = app.start();
     const requestUrl = new URL(app.requests[0].url);
     assert.equal(requestUrl.pathname, '/Index');
     assert.equal(requestUrl.searchParams.get('handler'), 'Workspace');
     app.requests[0].resolve(response(payload()));
     await pending;
-    assert.equal(app.elements['center-search'].value, 'هوش');
-    assert.deepEqual(app.cards.map(card => card.hidden), [false, true]);
-    assert.equal(app.buttons[1].attributes['aria-pressed'], 'true');
     const retainedUrl = new URL(app.history[0]);
     assert.equal(retainedUrl.pathname, '/Index');
     assert.equal(retainedUrl.searchParams.get('view'), 'compact');
     assert.equal(retainedUrl.searchParams.get('tenantId'), 'tenant-a');
-    assert.equal(retainedUrl.hash, '#centers');
+    assert.equal(retainedUrl.hash, '#workspace');
+});
+
+test('only populated product domains render, with business first', async () => {
+    const app = setup();
+    const pending = app.start();
+    const products = [
+        { displayName: 'GitLab', domain: 'زیرساخت' },
+        { displayName: 'دبیر', domain: 'کسب‌وکار' },
+        { displayName: 'املاک', domain: 'کسب‌وکار' }
+    ];
+    app.requests[0].resolve(response({ ...payload(), products }));
+    await pending;
+    const sections = app.elements['product-grid'].children;
+    assert.deepEqual(sections.map(section => section.children[0].textContent), ['کسب‌وکار', 'زیرساخت']);
+    assert.deepEqual(sections.map(section => section.children[1].children.length), [2, 1]);
+    const search = app.elements['product-search'];
+    search.value = 'گیت';
+    search.dispatch('input');
+    assert.equal(app.elements['product-search-status'].hidden, false);
+    search.value = 'gitlab';
+    search.dispatch('input');
+    assert.deepEqual(sections.map(section => section.hidden), [true, false]);
+    search.value = '';
+    search.dispatch('input');
+    assert.deepEqual(sections.map(section => section.hidden), [false, false]);
 });
 
 test('unsafe product URLs are text-only and catalog names are rendered as text', async () => {
@@ -515,7 +403,7 @@ test('unsafe product URLs are text-only and catalog names are rendered as text',
     }));
     app.requests[0].resolve(response({ ...payload(), products }));
     await pending;
-    const rendered = app.elements['product-grid'].children;
+    const rendered = app.elements['product-grid'].children[0].children[1].children;
     assert.equal(rendered.length, 3);
     assert.deepEqual(rendered.map(card => card.children.at(-1).tag), ['span', 'span', 'a']);
     assert.equal(rendered[0].children[1].children[0].textContent, products[0].displayName);

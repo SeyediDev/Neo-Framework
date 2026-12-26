@@ -26,15 +26,16 @@ foreach ($case in @(
     $navigation = [Regex]::Match($response.Content, '<nav\b[^>]*aria-label="ناوبری اصلی"[^>]*>(?<nav>[\s\S]*?)</nav>').Groups['nav'].Value
     if (-not $navigation) { throw "Main navigation missing on $($case.Path)" }
     if ($case.Home) {
-        foreach ($target in @('#top', '#workspace', '#centers')) {
+        foreach ($target in @('#top')) {
             if (-not $navigation.Contains('href="' + $target + '"')) { throw "Same-page link $target missing on $($case.Path)" }
         }
         if ($navigation -match 'href="/#(workspace|centers)"') { throw "Navigation reloads the document on $($case.Path)" }
     } else {
-        foreach ($target in @('/', '/#workspace', '/#centers')) {
+        foreach ($target in @('/')) {
             if (-not $navigation.Contains('href="' + $target + '"')) { throw "Portal fallback link $target missing on $($case.Path)" }
         }
     }
+    if ($navigation -match '#centers' -or $response.Content -match 'id="centers"') { throw "Obsolete centers navigation on $($case.Path)" }
     Write-Output "PASS navigation $($case.Path)"
     $checks++
 }
