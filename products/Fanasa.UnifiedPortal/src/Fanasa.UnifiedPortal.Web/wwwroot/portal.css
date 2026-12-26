@@ -254,7 +254,13 @@ main{padding-block:26px 0}
 }
 .product-open:hover{background:rgb(29 84 167 / .07)}
 .product-open>span[aria-hidden]{font-size:15px}
-/* the single card action stretches over the whole card: one click/keyboard target */
+/* Keep the two environments independently clickable and keyboard accessible. */
+.product-card:has(.product-uat){display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px}
+.product-card:has(.product-uat) .product-open{justify-content:center;padding-inline:10px}
+.product-card:has(.product-uat) .product-open:not(.product-uat){grid-column:2;grid-row:2}
+.product-uat{grid-column:1;grid-row:2;color:var(--navy);border-color:var(--line);font-size:12px;gap:2px}
+.product-card:has(.product-uat) .product-open::after{content:none}
+.product-card:has(.product-uat) .product-open:focus-visible{outline:3px solid var(--lapis);outline-offset:3px}
 .product-open::after{content:"";position:absolute;inset:0;border-radius:var(--radius-md)}
 .product-open:focus-visible{outline:none}
 .product-open:focus-visible::after{outline:3px solid var(--lapis);outline-offset:3px}

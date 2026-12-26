@@ -411,3 +411,17 @@ test('unsafe product URLs are text-only and catalog names are rendered as text',
     assert.equal(link.href, 'https://example.com/app');
     assert.equal(link.rel, 'noopener noreferrer');
 });
+
+test('separate acceptance link is available only on a matching product host', async () => {
+    const app = setup();
+    const pending = app.start();
+    const product = { displayName: 'رویدادها', isStage: true, url: 'https://executive-events.app.fanasacloud.ir/',
+        uatUrl: 'https://uat.executive-events.app.fanasacloud.ir/' };
+    const products = [product, { ...product, uatUrl: 'https://other.example/' }];
+    app.requests[0].resolve(response({ ...payload(), products }));
+    await pending;
+    const cards = app.elements['product-grid'].children[0].children[1].children;
+    assert.equal(cards[0].children.at(-2).href, product.url);
+    assert.equal(cards[0].children.at(-1).href, product.uatUrl);
+    assert.equal(cards[1].children.at(-1).href, product.url);
+});

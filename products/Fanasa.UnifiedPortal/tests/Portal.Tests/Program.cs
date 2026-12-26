@@ -28,7 +28,16 @@ var settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<s
     ["PlatformControlCenter:ClientId"] = "portal", ["PlatformControlCenter:ClientSecret"] = "test-only"
 }).Build();
 var requests = new List<(string Url, string? Authorization, string Body)>();
-var saasProduct = Product(Guid.NewGuid()); // Producer need not be a membership of the consumer.
+var saasProduct = Product(Guid.NewGuid());
+var primary = saasProduct with { Key = "stage-executive-events", Url = "https://executive-events.app.fanasacloud.ir/" };
+var acceptance = primary with { Key = "uat-executive-events", Url = "https://uat.executive-events.app.fanasacloud.ir/" };
+var pair = IndexModel.GroupEnvironments([acceptance, primary]).Single();
+Check(IndexModel.IsStage(pair) && IndexModel.UatUrl(pair) == acceptance.Url, "authorized Stage and UAT environments share a card");
+Check(IndexModel.UatUrl(IndexModel.GroupEnvironments([primary]).Single()) == null, "no link without a UAT grant");
+Check(IndexModel.GroupEnvironments([acceptance]).Single().Url == acceptance.Url, "standalone UAT grant remains usable");
+Check(IndexModel.GroupEnvironments([primary, acceptance with { TenantId = Guid.NewGuid() }]).Count == 2, "never join environments across tenants");
+Check(IndexModel.GroupEnvironments([primary, acceptance with { Url = "https://example.org/" }]).Count == 2, "mismatched hosts never share a card");
+ // Producer need not be a membership of the consumer.
 var handler = new StubHandler(async request =>
 {
     requests.Add((request.RequestUri!.ToString(), request.Headers.Authorization?.ToString(), request.Content is null ? "" : await request.Content.ReadAsStringAsync()));

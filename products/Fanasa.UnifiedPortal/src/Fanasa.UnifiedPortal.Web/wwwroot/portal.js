@@ -106,12 +106,22 @@
                 card.append(details);
                 const url = safeUrl(product.url);
                 if (url) {
-                    const link = textElement('a', 'product-open', 'ورود به سامانه ↗');
+                    const action = product.isStage ? 'ورود به Stage' : 'ورود به سامانه';
+                    const link = textElement('a', 'product-open', action + ' ↗');
                     link.href = url;
                     link.target = '_blank';
                     link.rel = 'noopener noreferrer';
                     link.setAttribute('aria-label', 'ورود به ' + product.displayName);
                     card.append(link);
+                    const uat = safeUrl(product.uatUrl);
+                    if (uat && uat.startsWith('https://') && new URL(uat).hostname === 'uat.' + new URL(url).hostname) {
+                        const acceptance = textElement('a', 'product-open product-uat', 'UAT ↗');
+                        acceptance.href = uat;
+                        acceptance.target = '_blank';
+                        acceptance.rel = 'noopener noreferrer';
+                        acceptance.setAttribute('aria-label', 'ورود به محیط پذیرش ' + product.displayName);
+                        card.append(acceptance);
+                    }
                 } else card.append(textElement('span', 'unavailable-link', 'در دسترس نیست'));
                 cards.append(card);
             }

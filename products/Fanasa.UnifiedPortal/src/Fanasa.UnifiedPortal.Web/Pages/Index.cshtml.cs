@@ -22,7 +22,7 @@ public sealed class IndexModel(IPlatformCatalogClient catalog, IServiceDiscovery
         await LoadPageAsync(tenantId, cancellationToken);
         return new JsonResult(new { status = Status.ToString(), organizations = Organizations,
             activeOrganizationId = ActiveOrganizationId, activeOrganizationName = ActiveOrganizationName,
-            products = Products.Select(x => new WorkspaceProductCard(x.Id, x.Key, x.DisplayName, x.Center, SafeProductUrl(x.Url), ProductDomain(x.Center))).ToArray(),
+            products = Products.Select(x => new WorkspaceProductCard(x.Id, x.Key, x.DisplayName, x.Center, SafeProductUrl(x.Url), ProductDomain(x.Center), UatUrl(x), IsStage(x))).ToArray(),
             message = Message, presentation = Presentation,
             serviceCatalog = ServiceCatalog });
     }
@@ -62,7 +62,7 @@ public sealed class IndexModel(IPlatformCatalogClient catalog, IServiceDiscovery
         if (Status == CatalogStatus.Ready && ActiveOrganizationId.HasValue && workspace.ProductOrganizationId != ActiveOrganizationId)
             Status = CatalogStatus.Unavailable;
         Products = Status == CatalogStatus.Ready && ActiveOrganizationId.HasValue && workspace.ProductOrganizationId == ActiveOrganizationId
-            ? workspace.Products : [];
+            ? GroupEnvironments(workspace.Products) : [];
         Message = Status switch
         {
             CatalogStatus.SignInRequired => "نشست شما نیاز به تازه‌سازی دارد. دوباره وارد شوید.",
@@ -87,13 +87,52 @@ public sealed class IndexModel(IPlatformCatalogClient catalog, IServiceDiscovery
         _ => "کسب‌وکار"
     };
 
+    public static bool IsStage(PlatformProductView product) =>
+        product.Key.StartsWith("stage-", StringComparison.Ordinal);
+
+    // Only join records returned for this subject and organization. A standalone UAT
+    // entitlement is still visible when the primary environment is not granted.
+    public static IReadOnlyCollection<PlatformProductView> GroupEnvironments(IReadOnlyCollection<PlatformProductView> products)
+    {
+        var byKey = products.ToDictionary(product => product.Key, StringComparer.Ordinal);
+        var joined = new HashSet<string>(StringComparer.Ordinal);
+        var cards = new List<PlatformProductView>();
+        foreach (var item in products.Where(p => !p.Key.StartsWith("uat-", StringComparison.Ordinal)))
+        {
+            var primary = item;
+            var key = IsStage(primary) ? primary.Key["stage-".Length..] : primary.Key;
+            if (byKey.TryGetValue("uat-" + key, out var uat) && uat.Center == primary.Center &&
+                uat.TenantId == primary.TenantId && IsUatPair(primary.Url, uat.Url) && joined.Add(uat.Key))
+            {
+                primary = primary with { Attributes = new Dictionary<string, string> { ["entrypoint.uat.url"] = uat.Url! } };
+            }
+            else
+            {
+                primary = primary with { Attributes = null };
+            }
+            cards.Add(primary);
+        }
+        cards.AddRange(products.Where(p => p.Key.StartsWith("uat-", StringComparison.Ordinal) && !joined.Contains(p.Key))
+            .Select(p => p with { Attributes = null }));
+        return cards;
+    }
+
+    private static bool IsUatPair(string? primary, string? acceptance) =>
+        Uri.TryCreate(primary, UriKind.Absolute, out var main) && Uri.TryCreate(acceptance, UriKind.Absolute, out var uat) &&
+        main.Scheme == Uri.UriSchemeHttps && uat.Scheme == Uri.UriSchemeHttps && main.IsDefaultPort && uat.IsDefaultPort &&
+        main.UserInfo.Length == 0 && uat.UserInfo.Length == 0 && uat.Query.Length == 0 && uat.Fragment.Length == 0 &&
+        uat.AbsolutePath == "/" && main.IdnHost.EndsWith(".app.fanasacloud.ir", StringComparison.OrdinalIgnoreCase) &&
+        uat.IdnHost.Equals("uat." + main.IdnHost, StringComparison.OrdinalIgnoreCase);
+
+    public static string? UatUrl(PlatformProductView product) => product.Attributes?.GetValueOrDefault("entrypoint.uat.url");
+
     public static string? SafeProductUrl(string? url) => Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && uri.Scheme is "https" or "http" && string.IsNullOrEmpty(uri.UserInfo) ? uri.AbsoluteUri : null;
 }
 
 // Browser allow-list: central registry records can contain internal metadata and
 // arbitrary attributes. Never serialize the transport entity into an AJAX response.
-public sealed record WorkspaceProductCard(Guid Id, string Key, string DisplayName, string Center, string? Url, string Domain);
+public sealed record WorkspaceProductCard(Guid Id, string Key, string DisplayName, string Center, string? Url, string Domain, string? UatUrl, bool IsStage);
 
 public sealed record WorkspacePresentation(string CountLabel, string OrganizationPlaceholder, string EmptyTitle, bool NeedsSignIn)
 {

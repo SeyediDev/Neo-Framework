@@ -82,6 +82,8 @@ else
                         {
                             var url = Fanasa.UnifiedPortal.Web.Pages.IndexModel.SafeProductUrl(product.Url);
                             var asset = centerAsset(product.Center);
+                            var uat = IndexModel.UatUrl(product);
+                            var action = IndexModel.IsStage(product) ? "ورود به Stage" : "ورود به سامانه";
                             <article class="product-card">
                                 <span class="product-mark" aria-hidden="true">
                                     @if (asset is not null)
@@ -96,7 +98,11 @@ else
                                 <div class="product-details"><h3>@product.DisplayName</h3></div>
                                 @if (url is not null)
                                 {
-                                    <a class="product-open" href="@url" target="_blank" rel="noopener noreferrer" aria-label="ورود به @product.DisplayName">ورود به سامانه <span aria-hidden="true">↗</span></a>
+                                    <a class="product-open" href="@url" target="_blank" rel="noopener noreferrer" aria-label="@(action)، @product.DisplayName">@action <span aria-hidden="true">↗</span></a>
+                                    @if (uat is not null)
+                                    {
+                                        <a class="product-open product-uat" href="@uat" target="_blank" rel="noopener noreferrer" aria-label="ورود به محیط پذیرش @product.DisplayName">UAT <span aria-hidden="true">↗</span></a>
+                                    }
                                 }
                                 else
                                 {
