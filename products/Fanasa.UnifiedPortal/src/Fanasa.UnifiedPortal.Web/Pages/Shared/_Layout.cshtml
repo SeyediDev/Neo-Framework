@@ -7,31 +7,43 @@
     var homeUrl = "/" + organizationQuery;
     var servicesUrl = "/Workspace" + organizationQuery;
     var loginUrl = Fanasa.UnifiedPortal.Web.PortalSignIn.LoginUrl(isServiceWorkspace ? servicesUrl + "#catalog" : homeUrl + "#workspace");
+    var authenticated = User.Identity?.IsAuthenticated == true;
 }
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1f4b9a" />
-    <meta name="description" content="پنجره واحد فن آسا؛ دسترسی یکپارچه به سامانه‌های سازمان و خدمات هوشمند." />
-    <title>@ViewData["Title"] · فن آسا</title>
+    <meta name="theme-color" content="#1d54a7" />
+    <meta name="description" content="پنجره واحد فن‌آسا؛ دسترسی یکپارچه به سامانه‌های سازمان و خدمات فن‌آسا." />
+    <title>@ViewData["Title"] · فن‌آسا</title>
     <link rel="icon" href="~/brand/fanasa-horizontal-fa.svg" />
     <link rel="stylesheet" href="~/portal.css" asp-append-version="true" />
     <script src="~/portal-navigation.js" asp-append-version="true" defer></script>
 </head>
 <body id="top" data-portal-page="@(isPortalHome ? "home" : isServiceWorkspace ? "workspace" : "other")" data-portal-organization="@navigationOrganization">
     <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+    <header class="portal-header">
+        <div class="portal-shell">
+            <nav class="portal-nav" aria-label="ناوبری اصلی">
+                <a class="brand" data-portal-link="home" href="@(isPortalHome ? "#top" : homeUrl)" aria-label="صفحه اصلی پنجره واحد فن‌آسا"><img src="~/brand/fanasa-horizontal-fa.svg" alt="فن‌آسا" width="132" height="46" /></a>
+                <div class="nav-links">
+                    @if (authenticated)
+                    {
+                        <a data-portal-link="workspace" href="@(isPortalHome ? "#workspace" : homeUrl + "#workspace")">فضای کار</a>
+                        <a data-portal-link="services" href="@(isServiceWorkspace ? "#top" : servicesUrl)">خدمات سازمان</a>
+                    }
+                    <a data-portal-link="centers" href="@(isPortalHome ? "#centers" : homeUrl + "#centers")">خدمات فن‌آسا</a>
+                </div>
+                @if (authenticated)
+                {
+                    <div class="account"><span class="account-name">@(User.FindFirstValue("preferred_username") ?? User.Identity?.Name ?? "حساب سازمانی")</span><a href="/logout">خروج</a></div>
+                }
+                else { <a class="nav-login" data-portal-login href="@loginUrl">ورود به حساب فن‌آسا</a> }
+            </nav>
+        </div>
+    </header>
     <div class="portal-shell">
-        <nav class="portal-nav" aria-label="ناوبری اصلی">
-            <a class="brand" data-portal-link="home" href="@(isPortalHome ? "#top" : homeUrl)" aria-label="صفحه اصلی پنجره واحد فن آسا"><img src="~/brand/fanasa-horizontal-fa.svg" alt="فن آسا" width="164" height="56" /></a>
-            <div class="nav-links"><a data-portal-link="workspace" href="@(isPortalHome ? "#workspace" : homeUrl + "#workspace")">فضای کار</a><a data-portal-link="services" href="@(isServiceWorkspace ? "#top" : servicesUrl)">خدمات سازمان</a><a data-portal-link="centers" href="@(isPortalHome ? "#centers" : homeUrl + "#centers")">خدمات فن آسا</a></div>
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <div class="account"><span class="account-name">@(User.FindFirstValue("preferred_username") ?? User.Identity.Name ?? "حساب سازمانی")</span><a href="/logout">خروج</a></div>
-            }
-            else { <a class="nav-login" data-portal-login href="@loginUrl">ورود به حساب <span aria-hidden="true">←</span></a> }
-        </nav>
         <main id="main-content">@RenderBody()</main>
     </div>
 </body>

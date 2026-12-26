@@ -6,98 +6,140 @@
     ViewData["NavigationOrganizationId"] = Model.Status == CatalogStatus.Ready ? Model.ActiveOrganizationId : null;
     var authenticated = User.Identity?.IsAuthenticated == true;
     var loginUrl = Fanasa.UnifiedPortal.Web.PortalSignIn.LoginUrl("/" + (Model.Status == CatalogStatus.Ready && Model.ActiveOrganizationId.HasValue ? "?tenantId=" + Model.ActiveOrganizationId.Value.ToString("D") : "") + "#workspace");
-    var centers = new[]
+    var workspaces = new[]
     {
-        new { Number = "01", Icon = "◈", Name = "ابرگان", Pillar = "کسب‌وکار و بازار", Description = "لایه کسب‌وکار دیجیتال و نقطه تماس آدم‌ها با فن‌آسا", Url = "https://fanasa.net/fa/centers/abrgan", Logo = "/brand/center-abrgan-mark-color.svg", Color = "business" },
-        new { Number = "02", Icon = "◇", Name = "کاروان", Pillar = "کسب‌وکار و بازار", Description = "بازار عامل‌ها، مهارت‌ها و سرویس‌های فن‌آسا", Url = "https://fanasa.net/fa/centers/karavan", Logo = "/brand/center-karavan-mark-color.svg", Color = "business" },
-        new { Number = "03", Icon = "✦", Name = "کاوان", Pillar = "هوش و عامل‌ها", Description = "محیط اجرای عامل‌ها با هویت، سیاست و ردگیری کامل", Url = "https://fanasa.net/fa/centers/kavan", Logo = "/brand/center-kavan-mark-color.svg", Color = "intelligence" },
-        new { Number = "04", Icon = "⇄", Name = "پیوند", Pillar = "هوش و عامل‌ها", Description = "هاب اتصال عامل‌ها به ابزارها، سامانه‌ها و رویدادها", Url = "https://fanasa.net/fa/centers/peyvand", Logo = "/brand/center-peyvand-mark-color.svg", Color = "intelligence" },
-        new { Number = "05", Icon = "⌬", Name = "دانا", Pillar = "هوش و عامل‌ها", Description = "پلتفرم داده و مدل؛ از داده خام تا دانش قابل‌بازیابی", Url = "https://fanasa.net/fa/centers/dana", Logo = "/brand/center-dana-mark-color.svg", Color = "intelligence" },
-        new { Number = "06", Icon = "₿", Name = "بنیان", Pillar = "زیرساخت: مرکز و لبه", Description = "توان محاسباتی هوش مصنوعی فن‌آسا", Url = "https://fanasa.net/fa/centers/bonyan", Logo = "/brand/center-bonyan-mark-color.svg", Color = "infrastructure" },
-        new { Number = "07", Icon = "☁", Name = "ابر فن‌آسا", Pillar = "زیرساخت: مرکز و لبه", Description = "ابر سازمانی و زیرساخت سلف‌سرویس از مرکز تا لبه", Url = "https://fanasa.net/fa/centers/fanasa-cloud", Logo = "/brand/center-fanasa-cloud-mark-color.svg", Color = "infrastructure" },
-        new { Number = "08", Icon = "△", Name = "آسمان", Pillar = "زیرساخت: مرکز و لبه", Description = "زیرساخت فیزیکی فن‌آسا", Url = "https://fanasa.net/fa/centers/asman", Logo = "/brand/center-asman-mark-color.svg", Color = "infrastructure" },
-        new { Number = "09", Icon = "⌁", Name = "کرانه", Pillar = "زیرساخت: مرکز و لبه", Description = "امتداد ابر فن‌آسا تا کارخانه، فروشگاه و دستگاه", Url = "https://fanasa.net/fa/centers/kerane", Logo = "/brand/center-kerane-mark-color.svg", Color = "infrastructure" },
-        new { Number = "10", Icon = "⌘", Name = "رایان", Pillar = "ساخت", Description = "کارخانه ساخت عامل‌ها و نرم‌افزار فن‌آسا", Url = "https://fanasa.net/fa/centers/rayan", Logo = "/brand/center-rayan-mark-color.svg", Color = "build" },
-        new { Number = "11", Icon = "⛨", Name = "دژان", Pillar = "کنترل", Description = "صفحه اعتماد و امنیت فن‌آسا", Url = "https://fanasa.net/fa/centers/dejan", Logo = "/brand/center-dejan-mark-color.svg", Color = "control" },
-        new { Number = "12", Icon = "✧", Name = "آیین", Pillar = "کنترل", Description = "صفحه حاکمیت فن‌آسا", Url = "https://fanasa.net/fa/centers/ayin", Logo = "/brand/center-ayin-mark-color.svg", Color = "control" },
-        new { Number = "13", Icon = "◌", Name = "دیده‌بان", Pillar = "کنترل", Description = "صفحه عملیات فن‌آسا", Url = "https://fanasa.net/fa/centers/didban", Logo = "/brand/center-didban-mark-color.svg", Color = "control" },
-        new { Number = "14", Icon = "⚖", Name = "ترازو", Pillar = "کنترل", Description = "صفحه اقتصاد فن‌آسا", Url = "https://fanasa.net/fa/centers/tarazu", Logo = "/brand/center-tarazu-mark-color.svg", Color = "control" }
+        new { Id = "fanasa.abrgan", Key = "abrgan", Name = "ابرگان", Pillar = "کسب‌وکار و بازار", Color = "business", Description = "لایه کسب‌وکار دیجیتال و نقطه تماس آدم‌ها با فن‌آسا", Url = "https://fanasa.net/fa/centers/abrgan" },
+        new { Id = "fanasa.karavan", Key = "karavan", Name = "کاروان", Pillar = "کسب‌وکار و بازار", Color = "business", Description = "بازار عامل‌ها، مهارت‌ها و سرویس‌های فن‌آسا", Url = "https://fanasa.net/fa/centers/karavan" },
+        new { Id = "fanasa.kavan", Key = "kavan", Name = "کاوان", Pillar = "هوش و عامل‌ها", Color = "intelligence", Description = "محیط اجرای عامل‌ها با هویت، سیاست و ردگیری کامل", Url = "https://fanasa.net/fa/centers/kavan" },
+        new { Id = "fanasa.peyvand", Key = "peyvand", Name = "پیوند", Pillar = "هوش و عامل‌ها", Color = "intelligence", Description = "هاب اتصال عامل‌ها به ابزارها، سامانه‌ها و رویدادها", Url = "https://fanasa.net/fa/centers/peyvand" },
+        new { Id = "fanasa.dana", Key = "dana", Name = "دانا", Pillar = "هوش و عامل‌ها", Color = "intelligence", Description = "پلتفرم داده و مدل؛ از داده خام تا دانش قابل‌بازیابی", Url = "https://fanasa.net/fa/centers/dana" },
+        new { Id = "fanasa.bonyan", Key = "bonyan", Name = "بنیان", Pillar = "زیرساخت: مرکز و لبه", Color = "infrastructure", Description = "توان محاسباتی هوش مصنوعی فن‌آسا", Url = "https://fanasa.net/fa/centers/bonyan" },
+        new { Id = "fanasa.cloud", Key = "fanasa-cloud", Name = "ابر فن‌آسا", Pillar = "زیرساخت: مرکز و لبه", Color = "infrastructure", Description = "ابر سازمانی و زیرساخت سلف‌سرویس از مرکز تا لبه", Url = "https://fanasa.net/fa/centers/fanasa-cloud" },
+        new { Id = "fanasa.asman", Key = "asman", Name = "آسمان", Pillar = "زیرساخت: مرکز و لبه", Color = "infrastructure", Description = "زیرساخت فیزیکی فن‌آسا", Url = "https://fanasa.net/fa/centers/asman" },
+        new { Id = "fanasa.kerane", Key = "kerane", Name = "کرانه", Pillar = "زیرساخت: مرکز و لبه", Color = "infrastructure", Description = "امتداد ابر فن‌آسا تا کارخانه، فروشگاه و دستگاه", Url = "https://fanasa.net/fa/centers/kerane" },
+        new { Id = "fanasa.rayan", Key = "rayan", Name = "رایان", Pillar = "ساخت", Color = "build", Description = "کارخانه ساخت عامل‌ها و نرم‌افزار فن‌آسا", Url = "https://fanasa.net/fa/centers/rayan" },
+        new { Id = "fanasa.dejan", Key = "dejan", Name = "دژان", Pillar = "کنترل", Color = "control", Description = "صفحه اعتماد و امنیت فن‌آسا", Url = "https://fanasa.net/fa/centers/dejan" },
+        new { Id = "fanasa.ayin", Key = "ayin", Name = "آیین", Pillar = "کنترل", Color = "control", Description = "صفحه حاکمیت فن‌آسا", Url = "https://fanasa.net/fa/centers/ayin" },
+        new { Id = "fanasa.didban", Key = "didban", Name = "دیده‌بان", Pillar = "کنترل", Color = "control", Description = "صفحه عملیات فن‌آسا", Url = "https://fanasa.net/fa/centers/didban" },
+        new { Id = "fanasa.tarazu", Key = "tarazu", Name = "ترازو", Pillar = "کنترل", Color = "control", Description = "صفحه اقتصاد فن‌آسا", Url = "https://fanasa.net/fa/centers/tarazu" }
     };
-}
-<header class="portal-hero">
-    <div class="hero-copy">
-        <span class="eyebrow">پنجره واحد فن آسا</span>
-        <h1>همه ابزارهای کارتان،<br /><em>در یک پنجره.</em></h1>
-        <p>به سامانه‌های سازمان خود دسترسی پیدا کنید و خدمات موردنیازتان را در میان قابلیت‌های فن آسا بیابید. یک حساب، یک مسیر روشن برای شروع کار.</p>
-        <div class="hero-actions">
-            @if (!authenticated) { <a class="button" data-portal-login href="@loginUrl">ورود به فضای کار <span aria-hidden="true">←</span></a> }
-            else { <a class="button" href="#workspace">مشاهده سامانه‌های من <span aria-hidden="true">←</span></a> }
-            <a class="text-link" href="#centers">آشنایی با خدمات <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-proof"><span>یک حساب برای همه خدمات</span><span>دسترسی متناسب با سازمان شما</span></div>
-    </div>
-    <aside class="hero-guide" aria-label="راهنمای شروع">
-        <span class="guide-label">مسیر شما در فن آسا</span>
-        <div class="guide-step"><span class="step-number">۱</span><div><strong>وارد شوید</strong><p>با حساب یکپارچه فن آسا</p></div></div>
-        <div class="guide-step"><span class="step-number">۲</span><div><strong>سازمان خود را انتخاب کنید</strong><p>فضای کاری متناسب با دسترسی شما</p></div></div>
-        <div class="guide-step"><span class="step-number">۳</span><div><strong>کار را شروع کنید</strong><p>با سامانه‌ها و خدمات سازمانتان</p></div></div>
-        <a class="guide-link" href="#workspace">رفتن به فضای کار <span aria-hidden="true">↙</span></a>
-    </aside>
-</header>
-
-<section class="workspace-panel" id="workspace" aria-labelledby="workspace-title" data-status="@Model.Status">
-    <div class="catalog-heading">
-        <div><span class="eyebrow">فضای کار شما</span><h2 id="workspace-title">سامانه‌های سازمان</h2></div>
-        <span class="section-badge" id="product-count" aria-live="polite">@Model.Presentation.CountLabel</span>
-    </div>
-    @if (authenticated)
+    Func<string?, string?> centerAsset = center =>
     {
-        <form class="organization-form" method="get" action="/#workspace" id="organization-form">
-            <div class="organization-field">
-                <label for="organization-select">سازمان فعال</label>
-                <select name="tenantId" id="organization-select" disabled="@(Model.Organizations.Count == 0)" aria-describedby="workspace-status">
-                    <option value="">@Model.Presentation.OrganizationPlaceholder</option>
-                    @foreach (var organization in Model.Organizations)
-                    {
-                        <option value="@organization.Id" selected="@(organization.Id == Model.ActiveOrganizationId)">@organization.Name</option>
-                    }
-                </select>
+        var key = center ?? "";
+        if (key.StartsWith("fanasa.", StringComparison.Ordinal)) key = key.Substring("fanasa.".Length);
+        if (key == "cloud") key = "fanasa-cloud";
+        return System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z0-9-]+$") ? key : null;
+    };
+    Func<string?, string> centerName = center => workspaces.FirstOrDefault(x => x.Id == center)?.Name ?? Model.ActiveOrganizationName ?? "";
+    Func<int, string> persianCount = number => string.Concat(number.ToString(System.Globalization.CultureInfo.InvariantCulture).Select(c => "۰۱۲۳۴۵۶۷۸۹"[c - '0']));
+    var centersTitle = authenticated ? "سایر خدمات فن‌آسا" : "خدمات و توانمندی‌های فن‌آسا";
+}
+@if (!authenticated)
+{
+    <section class="signin-panel" aria-labelledby="signin-title">
+        <div class="signin-copy">
+            <span class="eyebrow">پنجره واحد فن‌آسا</span>
+            <h1 id="signin-title" class="signin-title">ورود به حساب فن‌آسا</h1>
+            <p>سامانه‌های سازمان و خدمات فن‌آسا با یک حساب یکپارچه در دسترس شماست. وارد شوید تا فضای کاری سازمان خود را ببینید.</p>
+            <div class="signin-actions">
+                <a class="button" data-portal-login href="@loginUrl">ورود به حساب فن‌آسا</a>
             </div>
-            <button class="button button-secondary" type="submit" id="organization-submit" disabled="@(Model.Organizations.Count == 0)">نمایش سامانه‌ها <span aria-hidden="true">←</span></button>
-            <button class="refresh-button" type="button" id="workspace-refresh">تازه‌سازی فهرست <span aria-hidden="true">↻</span></button>
-        </form>
-    }
-    <p id="workspace-status" class="workspace-status @(Model.Status is CatalogStatus.Forbidden or CatalogStatus.Unavailable or CatalogStatus.NotConfigured ? "is-error" : "")" role="status" aria-live="polite">@Model.Message</p>
-    <div class="catalog-empty" id="workspace-empty" hidden="@(Model.Products.Count > 0)">
-        <span class="empty-symbol" aria-hidden="true">◇</span>
-        <strong id="empty-title">@Model.Presentation.EmptyTitle</strong>
-        <p id="empty-description">@Model.Message</p>
-        <a class="button button-secondary" id="workspace-login" data-portal-login href="@loginUrl" hidden="@(!Model.Presentation.NeedsSignIn)">ورود به حساب فن آسا</a>
-    </div>
-    <div class="product-grid" id="product-grid" hidden="@(Model.Products.Count == 0)">
-        @foreach (var product in Model.Products)
-        {
-            var url = Fanasa.UnifiedPortal.Web.Pages.IndexModel.SafeProductUrl(product.Url);
-            <article class="product-card">
-                <span class="product-mark" aria-hidden="true">◈</span>
-                <div class="product-details"><h3>@product.DisplayName</h3><p>@Model.ActiveOrganizationName</p></div>
-                @if (url is not null) { <a class="product-open" href="@url" target="_blank" rel="noopener noreferrer" aria-label="ورود به @product.DisplayName">ورود به سامانه <span aria-hidden="true">↗</span></a> }
-                else { <span class="unavailable-link">نشانی سامانه هنوز آماده نیست</span> }
-            </article>
-        }
-    </div>
-</section>
+            <ul class="signin-points">
+                <li>یک حساب برای همهٔ سامانه‌ها</li>
+                <li>دسترسی متناسب با سازمان شما</li>
+                <li>ورود یکپارچه با حساب سازمانی</li>
+            </ul>
+        </div>
+    </section>
+}
+else
+{
+    <section class="workspace-panel" id="workspace" aria-labelledby="workspace-title" data-status="@Model.Status">
+        <div class="workspace-heading">
+            <div class="workspace-titles">
+                <h1 id="workspace-title">سامانه‌های من</h1>
+                <span class="section-badge" id="product-count" aria-live="polite">@Model.Presentation.CountLabel</span>
+            </div>
+            <form class="workspace-controls" method="get" action="/#workspace" id="organization-form">
+                @if (Model.Organizations.Count > 1)
+                {
+                    <div class="workspace-field">
+                        <label for="organization-select">سازمان فعال</label>
+                        <select name="tenantId" id="organization-select" disabled="@(Model.Organizations.Count == 0)" aria-describedby="workspace-status">
+                            <option value="">@Model.Presentation.OrganizationPlaceholder</option>
+                            @foreach (var organization in Model.Organizations)
+                            {
+                                <option value="@organization.Id" selected="@(organization.Id == Model.ActiveOrganizationId)">@organization.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <button class="button button-secondary" type="submit" id="organization-submit" hidden disabled="@(Model.Organizations.Count == 0)">نمایش سامانه‌ها</button>
+                    <noscript><button class="button button-secondary" type="submit" disabled="@(Model.Organizations.Count == 0)">نمایش سامانه‌ها</button></noscript>
+                }
+                else
+                {
+                    <p class="workspace-context-line"><span class="context-label">سازمان فعال:</span> <strong id="organization-context-name">@(Model.ActiveOrganizationName ?? Model.Presentation.OrganizationPlaceholder)</strong></p>
+                }
+                <button class="refresh-button" type="button" id="workspace-refresh"><span aria-hidden="true">↻</span>تازه‌سازی فهرست</button>
+            </form>
+        </div>
+        <p id="workspace-status" class="workspace-status @(Model.Status is CatalogStatus.Forbidden or CatalogStatus.Unavailable or CatalogStatus.NotConfigured ? "is-error" : "")" role="status" aria-live="polite">@Model.Message</p>
+        <div class="catalog-empty" id="workspace-empty" hidden="@(Model.Products.Count > 0)">
+            <span class="empty-symbol" aria-hidden="true">◇</span>
+            <strong id="empty-title">@Model.Presentation.EmptyTitle</strong>
+            <p id="empty-description"></p>
+            <a class="button" id="workspace-login" data-portal-login href="@loginUrl" hidden="@(!Model.Presentation.NeedsSignIn)">ورود به حساب فن‌آسا</a>
+        </div>
+        <div class="product-search-controls" id="product-search-controls" hidden>
+            <label for="product-search">جست‌وجوی سامانه</label>
+            <input id="product-search" type="search" placeholder="نام سامانه را بنویسید" aria-controls="product-grid" maxlength="120" />
+        </div>
+        <p id="product-search-status" class="product-search-status" role="status" hidden>سامانه‌ای با این نام پیدا نشد.</p>
+        <div class="product-grid" id="product-grid" hidden="@(Model.Products.Count == 0)">
+            @foreach (var product in Model.Products)
+            {
+                var url = Fanasa.UnifiedPortal.Web.Pages.IndexModel.SafeProductUrl(product.Url);
+                var asset = centerAsset(product.Center);
+                <article class="product-card">
+                    <span class="product-mark" aria-hidden="true">
+                        @if (asset is not null)
+                        {
+                            <img src="/brand/center-@(asset)-mark-color.svg" alt="" width="36" height="36" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="product-mark-fallback">◈</span>
+                        }
+                    </span>
+                    <div class="product-details"><h3>@product.DisplayName</h3><p class="product-center">@centerName(product.Center)</p></div>
+                    @if (url is not null)
+                    {
+                        <a class="product-open" href="@url" target="_blank" rel="noopener noreferrer" aria-label="ورود به @product.DisplayName">ورود به سامانه <span aria-hidden="true">↗</span></a>
+                    }
+                    else
+                    {
+                        <span class="unavailable-link">نشانی سامانه هنوز آماده نیست</span>
+                    }
+                </article>
+            }
+        </div>
+    </section>
+}
 
 <section class="catalog" id="centers" aria-labelledby="centers-title">
     <div class="catalog-heading">
-        <div><span class="eyebrow">خدمات و توانمندی‌ها</span><h2 id="centers-title">برای قدم بعدی، کشف کنید</h2><p class="section-description">۱۴ مرکز تخصصی؛ از ساخت محصول و هوش مصنوعی تا زیرساخت و مدیریت کسب‌وکار.</p></div>
+        <div>
+            <span class="eyebrow">کاتالوگ خدمات</span>
+            <h2 id="centers-title">@centersTitle</h2>
+            <p class="section-description">۱۴ مرکز تخصصی فن‌آسا؛ ردیف هر مرکز را باز کنید تا سرویس‌های منتشرشدهٔ آن را ببینید.</p>
+        </div>
         <span class="section-badge"><span id="visible-count">۱۴</span> مرکز</span>
     </div>
-    <p id="service-catalog-status" class="workspace-status" role="status" aria-live="polite">@Model.ServiceCatalog.Message</p>
-    <button id="service-catalog-refresh" class="refresh-button" type="button">تازه‌سازی کاتالوگ خدمات ↻</button>
+    <p id="service-catalog-status" class="workspace-status catalog-status" role="status" aria-live="polite">@Model.ServiceCatalog.Message</p>
+    <button id="service-catalog-refresh" class="refresh-button" type="button"><span aria-hidden="true">↻</span>تازه‌سازی کاتالوگ خدمات</button>
     <div class="catalog-tools">
         <div class="search-box">
-            <span aria-hidden="true">⌕</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="center-search" type="search" placeholder="جست‌وجوی نام مرکز یا خدمت…" aria-label="جست‌وجو در مراکز و خدمات" aria-controls="center-grid" maxlength="120" />
             <button id="center-search-clear" class="search-clear" type="button" aria-label="پاک‌کردن عبارت جست‌وجو" hidden><span aria-hidden="true">×</span></button>
         </div>
@@ -111,26 +153,32 @@
         </div>
     </div>
     <p class="filter-summary" id="center-filter-summary" role="status" aria-atomic="true">۱۴ مرکز نمایش داده می‌شود.</p>
-    <div class="center-grid" id="center-grid">
-        @foreach (var center in centers)
+    <div class="center-list" id="center-grid">
+        @foreach (var center in workspaces)
         {
-            var centerKey = center.Url.Split('/').Last();
-            var centerId = centerKey == "fanasa-cloud" ? "fanasa.cloud" : "fanasa." + centerKey;
-            var services = Model.ServiceCatalog.Services.Where(x => x.Center == centerId).ToArray();
-            <article class="center-card @center.Color" data-center="@centerId" data-state="@center.Pillar" data-search="@center.Name @center.Description @center.Pillar @string.Join(" ", services.Select(x => x.DisplayName + " " + x.Description))" data-center-search="@center.Name @center.Description @center.Pillar">
-                <div class="center-top"><span class="center-icon"><img src="@center.Logo" alt="نشان @center.Name" loading="lazy" width="40" height="40" /></span><span class="center-pillar">@center.Pillar</span></div>
-                <h3>@center.Name</h3><p>@center.Description</p>
-                <div class="center-services" data-services="@centerId" aria-label="سرویس‌های @center.Name">
-                    @foreach (var service in services)
-                    {
-                        <partial name="Shared/_ServiceCatalogCard" model="service" />
-                    }
-                    @if (services.Length == 0)
-                    {
-                        <p class="service-empty">@(Model.ServiceCatalog.Status == "Ready" ? "هنوز سرویس منتشرشده‌ای در این مرکز نیست." : "فهرست سرویس‌های این مرکز دریافت نشده است.")</p>
-                    }
+            var services = Model.ServiceCatalog.Services.Where(x => x.Center == center.Id).ToArray();
+            <article class="center-card @center.Color" data-center="@center.Id" data-state="@center.Pillar" data-search="@center.Name @center.Description @center.Pillar @string.Join(" ", services.Select(x => x.DisplayName + " " + x.Description))" data-center-search="@center.Name @center.Description @center.Pillar">
+                <h3 class="center-row">
+                    <button class="center-toggle" type="button" id="center-toggle-@center.Key" aria-expanded="false" aria-controls="center-panel-@center.Key">
+                        <span class="center-icon"><img src="/brand/center-@center.Key-mark-color.svg" alt="نشان @center.Name" loading="lazy" width="30" height="30" /></span>
+                        <span class="center-titles"><span class="center-name">@center.Name</span><span class="center-caption">@center.Pillar</span></span>
+                        <span class="center-service-count" hidden="@(services.Length == 0)">@persianCount(services.Length)</span>
+                        <span class="center-chevron" aria-hidden="true"></span>
+                    </button>
+                </h3>
+                <div class="center-panel" id="center-panel-@center.Key" role="region" aria-labelledby="center-toggle-@center.Key">
+                    <div class="center-services" data-services="@center.Id" aria-label="سرویس‌های @center.Name">
+                        @foreach (var service in services)
+                        {
+                            <partial name="Shared/_ServiceCatalogCard" model="service" />
+                        }
+                        @if (services.Length == 0)
+                        {
+                            <p class="service-empty">@(Model.ServiceCatalog.Status == "Ready" ? "هنوز سرویس منتشرشده‌ای در این مرکز نیست." : "")</p>
+                        }
+                    </div>
+                    <a class="center-link" href="@center.Url" target="_blank" rel="noopener noreferrer" aria-label="آشنایی با @center.Name">آشنایی با مرکز @center.Name <span aria-hidden="true">↗</span></a>
                 </div>
-                <a class="center-link" href="@center.Url" target="_blank" rel="noopener noreferrer" aria-label="آشنایی با خدمات @center.Name">آشنایی با خدمات <span aria-hidden="true">↗</span></a>
             </article>
         }
     </div>
@@ -140,6 +188,6 @@
         <button id="center-filter-reset" class="button button-secondary" type="button">پاک‌کردن فیلترها و نمایش همهٔ مراکز</button>
     </div>
 </section>
-<footer class="portal-note"><img src="/brand/fanasa-horizontal-fa.svg" alt="فن آسا" width="120" height="42" /><p>یک هویت، دسترسی به دنیایی از قابلیت‌ها.</p><a href="#top">بازگشت به بالا ↑</a></footer>
+<footer class="portal-note"><img src="/brand/fanasa-horizontal-fa.svg" alt="فن‌آسا" width="120" height="42" /><p>یک هویت، دسترسی به دنیایی از قابلیت‌ها.</p><a href="#top">بازگشت به بالا ↑</a></footer>
 <script src="~/service-catalog.js" asp-append-version="true" defer></script>
 <script src="~/portal.js" asp-append-version="true" defer></script>

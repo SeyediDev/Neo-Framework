@@ -64,6 +64,13 @@
             if (!mount) return;
             mount.replaceChildren();
             const services = ready ? data.services.filter(item => item.center === center.dataset.center) : [];
+            // Keep the accordion row's published-service count in step with the catalog.
+            const badge = center.querySelector('.center-service-count');
+            if (badge) {
+                const published = ready && services.length > 0;
+                badge.textContent = published ? services.length.toLocaleString('fa-IR') : '';
+                badge.hidden = !published;
+            }
             services.forEach(item => {
                 const card = text('section', 'service-card', '');
                 card.dataset.serviceId = item.productId;
