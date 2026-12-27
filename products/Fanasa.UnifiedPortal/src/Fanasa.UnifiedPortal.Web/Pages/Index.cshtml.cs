@@ -22,7 +22,7 @@ public sealed class IndexModel(IPlatformCatalogClient catalog, IServiceDiscovery
         await LoadPageAsync(tenantId, cancellationToken);
         return new JsonResult(new { status = Status.ToString(), organizations = Organizations,
             activeOrganizationId = ActiveOrganizationId, activeOrganizationName = ActiveOrganizationName,
-            products = Products.Select(x => new WorkspaceProductCard(x.Id, x.Key, x.DisplayName, x.Center, SafeProductUrl(x.Url), ProductDomain(x.Center), UatUrl(x), IsStage(x))).ToArray(),
+            products = Products.Select(x => new WorkspaceProductCard(x.Id, x.Key, x.DisplayName, x.Center, SafeProductUrl(x.Url), ProductDomain(x), UatUrl(x), IsStage(x))).ToArray(),
             message = Message, presentation = Presentation,
             serviceCatalog = ServiceCatalog });
     }
@@ -80,10 +80,11 @@ public sealed class IndexModel(IPlatformCatalogClient catalog, IServiceDiscovery
     public static Guid? SelectOrganization(IReadOnlyCollection<PlatformOrganizationView> organizations, Guid? requested)
         => PlatformWorkspace.SelectOrganization(organizations, requested);
 
-    public static string ProductDomain(string? center) => center switch
+    public static string ProductDomain(PlatformProductView product) => product switch
     {
-        "fanasa.bonyan" or "fanasa.cloud" or "fanasa.asman" or "fanasa.kerane"
-            or "fanasa.rayan" or "fanasa.dejan" or "fanasa.ayin" or "fanasa.didban" => "زیرساخت",
+        { Key: "api" or "agentic" or "app-directory" } => "زیرساخت",
+        { Center: "fanasa.bonyan" or "fanasa.cloud" or "fanasa.asman" or "fanasa.kerane"
+            or "fanasa.rayan" or "fanasa.dejan" or "fanasa.ayin" or "fanasa.didban" } => "زیرساخت",
         _ => "کسب‌وکار"
     };
 

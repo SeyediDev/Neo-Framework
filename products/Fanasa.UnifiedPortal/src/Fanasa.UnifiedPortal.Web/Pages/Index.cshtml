@@ -6,7 +6,7 @@
     ViewData["NavigationOrganizationId"] = Model.Status == CatalogStatus.Ready ? Model.ActiveOrganizationId : null;
     var authenticated = User.Identity?.IsAuthenticated == true;
     var loginUrl = Fanasa.UnifiedPortal.Web.PortalSignIn.LoginUrl("/" + (Model.Status == CatalogStatus.Ready && Model.ActiveOrganizationId.HasValue ? "?tenantId=" + Model.ActiveOrganizationId.Value.ToString("D") : "") + "#workspace");
-    var domains = Model.Products.GroupBy(product => IndexModel.ProductDomain(product.Center))
+    var domains = Model.Products.GroupBy(product => IndexModel.ProductDomain(product))
         .OrderBy(group => group.Key == "زیرساخت");
     Func<string?, string?> centerAsset = center =>
     {

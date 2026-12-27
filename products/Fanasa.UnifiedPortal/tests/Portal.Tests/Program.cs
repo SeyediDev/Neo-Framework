@@ -31,6 +31,14 @@ var requests = new List<(string Url, string? Authorization, string Body)>();
 var saasProduct = Product(Guid.NewGuid());
 var primary = saasProduct with { Key = "stage-executive-events", Url = "https://executive-events.app.fanasacloud.ir/" };
 var acceptance = primary with { Key = "uat-executive-events", Url = "https://uat.executive-events.app.fanasacloud.ir/" };
+Check(IndexModel.ProductDomain(saasProduct with { Key = "api", Center = "fanasa.peyvand" }) == "زیرساخت",
+    "API gateway appears under infrastructure");
+Check(IndexModel.ProductDomain(saasProduct with { Key = "agentic", Center = "fanasa.kavan" }) == "زیرساخت",
+    "Agent management appears under infrastructure");
+Check(IndexModel.ProductDomain(saasProduct with { Key = "app-directory", Center = "fanasa.abrgan" }) == "زیرساخت",
+    "Application directory appears under infrastructure");
+Check(IndexModel.ProductDomain(saasProduct with { Key = "other", Center = "fanasa.peyvand" }) == "کسب‌وکار",
+    "other products retain their center classification");
 var pair = IndexModel.GroupEnvironments([acceptance, primary]).Single();
 Check(IndexModel.IsStage(pair) && IndexModel.UatUrl(pair) == acceptance.Url, "authorized Stage and UAT environments share a card");
 Check(IndexModel.UatUrl(IndexModel.GroupEnvironments([primary]).Single()) == null, "no link without a UAT grant");
