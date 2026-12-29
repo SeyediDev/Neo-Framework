@@ -32,7 +32,7 @@
 
 مرکز راهبری همچنان release `hr-development-597dab599177-b841fabc1c3c` را داشت.
 probe در `2026-10-15T06:40:08Z` با TLS معتبر، CA موجود، Host/SNI رسمی
-`platform.fanasa.net.local` و اتصال loopback VPS انجام شد؛ redirect دنبال نشد:
+`platform.app.fanasacloud.ir` و اتصال loopback VPS انجام شد؛ redirect دنبال نشد:
 
 | مسیر ناشناس | HTTP |
 | --- | --- |

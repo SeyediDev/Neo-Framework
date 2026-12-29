@@ -43,7 +43,7 @@ restore فقط با cache موجود، feed محلی خالی و `NuGetAudit=fal
 `e90d7498718e470f6bb7976aa42e1022ac29dc40` بود. سلامت و فایل‌های portal.js،
 service-catalog.js و workspace.js پاسخ 200 دادند. هر دو مسیر `/Workspace` و
 Snapshot برای ناشناس، 302 مستقیم به مسیر احراز هویت realm `fanasa` در
-`sso.fanasa.net.local` دادند. این بررسی پیش از نصب نسخهٔ جدید بود؛ نتیجهٔ
+`sso.app.fanasacloud.ir` دادند. این بررسی پیش از نصب نسخهٔ جدید بود؛ نتیجهٔ
 نصب بعدی در بخش زیر آمده است.
 
 probe مستقل با credential موجود سرویس و scope `platform.catalog`، صدور توکن

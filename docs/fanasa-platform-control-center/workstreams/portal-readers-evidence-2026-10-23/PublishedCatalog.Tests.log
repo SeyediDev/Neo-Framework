@@ -23,12 +23,12 @@ PASS missing configuration fails closed
 PASS live client deactivation takes effect
 PASS live registered scope required
 PASS unsafe link denied: javascript:alert(1)
-PASS unsafe link denied: http://platform.fanasa.net.local/service
+PASS unsafe link denied: http://platform.app.fanasacloud.ir/service
 PASS unsafe link denied: https://public.example/service
-PASS unsafe link denied: https://user:secret@platform.fanasa.net.local/service
-PASS unsafe link denied: https://platform.fanasa.net.local:8443/service
-PASS unsafe link denied: https://platform.fanasa.net.local.evil.example/service
-PASS unsafe link denied: https://platform.fanasa.net.local/service#fragment
+PASS unsafe link denied: https://user:secret@platform.app.fanasacloud.ir/service
+PASS unsafe link denied: https://platform.app.fanasacloud.ir:8443/service
+PASS unsafe link denied: https://platform.app.fanasacloud.ir.evil.example/service
+PASS unsafe link denied: https://platform.app.fanasacloud.ir/service#fragment
 PASS empty public description denied
 PASS public description bounded
 PASS publication reason required

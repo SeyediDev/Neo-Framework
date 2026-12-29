@@ -1,7 +1,9 @@
 @page
 @model Fanasa.AccessManagement.Web.Pages.PlatformModel
 @{ ViewData["Title"] = "ثبت سامانه و دسترسی توسعه"; }
-<div class="page-actions"><h2>سامانه‌های ثبت‌شده</h2><a class="button primary" href="https://developer.fanasa.net.local/">استودیو توسعه</a></div>
+@inject Microsoft.Extensions.Configuration.IConfiguration SiteConfiguration
+@{ var developerUrl = Fanasa.AccessManagement.Web.Platform.ManagedApplicationUrls.DeveloperBase(SiteConfiguration); }
+<div class="page-actions"><h2>سامانه‌های ثبت‌شده</h2><a class="button primary" href="@developerUrl">استودیو توسعه</a></div>
 @if (Model.Error is not null) { <p role="alert">@Model.Error</p> }
 <section class="panel" style="margin-top:20px;overflow:auto"><table style="width:100%;text-align:right;border-collapse:collapse"><thead><tr><th>سامانه</th><th>مرکز</th><th>Audience</th><th>آدرس</th></tr></thead><tbody>
 @foreach (var product in Model.Products) { <tr><td>@product.DisplayName</td><td>@product.Center</td><td><code>@product.Audience</code></td><td>@if (product.Url is not null) { <a href="@product.Url" target="_blank" rel="noreferrer">باز کردن سامانه</a> }</td></tr> }

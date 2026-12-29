@@ -16,7 +16,7 @@ assert {prefix + path: value for path, value in published["paths"].items()} == p
 assert len(pilot["paths"]) == 3
 assert len(published["components"]["schemas"]["OrgCommand"]["properties"]["operation"]["enum"]) == 7
 assert any(server["url"].endswith(prefix) for server in published["servers"])
-assert published["servers"][0]["url"] == "https://api.fanasa.net.local/development/organization-hr/v1"
+assert published["servers"][0]["url"] == "https://api.app.fanasacloud.ir/development/organization-hr/v1"
 
 refs = 0
 def check_refs(value):

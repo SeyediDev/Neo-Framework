@@ -5,6 +5,7 @@ using Fanasa.AccessManagement.Web.Organization;
 using Fanasa.AccessManagement.Web.Accounting;
 using Fanasa.AccessManagement.Web.Persistence;
 using Fanasa.AccessManagement.Web.Platform;
+using Fanasa.AccessManagement.Web.IdentityFabric;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
@@ -24,7 +25,7 @@ static class FabricStartupTests
         check(ReferenceEquals(provider.GetRequiredService<IAccessManagement>(), access) && ReferenceEquals(provider.GetRequiredService<AccountingStore>().Database, database), "host registration shares persistent access and transaction database");
         var legacy = new OrganizationStore(Path.Combine(root, "App_Data", "organization"), access); var tenant = access.GetTenants().Single().Id;
         legacy.Execute(tenant, new(0, "unit.save", null, "Legacy", "legacy", null, "team", null, 1, null, null, null, null, "test"), "test");
-        var startup = new FabricStartup(provider.GetRequiredService<PlatformRegistry>(), access, database, settings, environment);
+        var startup = new FabricStartup(provider.GetRequiredService<PlatformRegistry>(), access, database, settings, environment, provider.GetRequiredService<IgaFabricStore>());
         try { startup.StartAsync(default).GetAwaiter().GetResult(); throw new Exception("Expected legacy startup rejection"); }
         catch (InvalidOperationException) { check(true, "startup refuses silently abandoning existing legacy chart"); }
         settings["Fabric:ImportLegacyOnStartup"] = "true"; startup.StartAsync(default).GetAwaiter().GetResult();

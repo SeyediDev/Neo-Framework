@@ -22,15 +22,16 @@ const output=path.resolve(process.argv[2]||'../../../../NeoCluster/.build/roadma
       await page.locator('.arch-delivery-status').waitFor();
       const active=page.locator('.platform-nav a[aria-current="page"]');assert.equal(await active.count(),1);assert.equal(await active.getAttribute('href'),'/Architecture');
       assert.equal(await page.locator('.platform-nav-group[open]').count(),1);
-      assert.equal(await page.locator('.arch-delivery-status a').getAttribute('href'),'https://developer.fanasa.net.local/?workspace=studio&view=roadmap');
+      assert.equal(await page.locator('.arch-delivery-status a').getAttribute('href'),'https://developer.app.fanasacloud.ir/?workspace=studio&view=roadmap');
       assert.match(await page.locator('.arch-delivery-status').textContent(),/localhost فقط محیط موقت/);
     });
-    await check('desktop menu groups keep all sixteen original routes and keyboard selection works',async()=>{
-      assert.equal(await page.locator('.platform-nav a').count(),16);
+    await check('desktop menu groups put the unified IGA workspace first and keyboard selection works',async()=>{
+      assert.equal(await page.locator('.platform-nav a').count(),13);
       assert.equal(await page.locator('.platform-nav-group').count(),5);
-      const products=page.locator('.platform-nav-group').filter({has:page.locator('summary').filter({hasText:'محصول و عرضه'})});
-      await products.locator('summary').focus();await page.keyboard.press('Enter');
-      await page.getByRole('link',{name:'کاتالوگ محصولات',exact:true}).click();
+      assert.equal(await page.locator('.platform-nav a').first().getAttribute('href'),'/Identity');
+      const systems=page.locator('.platform-nav-group').filter({has:page.locator('summary').filter({hasText:'سامانه‌ها و SSO'})});
+      await systems.locator('summary').focus();await page.keyboard.press('Enter');
+      await page.getByRole('link',{name:'کاتالوگ محصولات و SSO',exact:true}).click();
       assert.equal(new URL(page.url()).pathname,'/Products');
       assert.equal(await page.locator('.platform-nav a[aria-current="page"]').getAttribute('href'),'/Products');
       await page.goto(origin+'/Architecture');

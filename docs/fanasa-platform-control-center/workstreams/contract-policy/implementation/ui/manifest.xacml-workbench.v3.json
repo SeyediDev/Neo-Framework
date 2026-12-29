@@ -32,7 +32,7 @@
   },
   "previousRelease": "xacml-workbench-20261012-03",
   "stateBackupRetained": true,
-  "url": "https://platform.fanasa.net.local/PolicyWorkbench#workbench",
+  "url": "https://platform.app.fanasacloud.ir/PolicyWorkbench#workbench",
   "files": [
     {
       "path": "deploy/fanasa-access-management/prepare-xacml-release.ps1",

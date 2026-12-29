@@ -35,7 +35,7 @@ flowchart LR
 /api/organization-hr/v1/tenants/{tenantId}
 ```
 
-در استقرار توسعه موجود، نشانی ثبت‌شده در metadata و OpenAPI منتشرشده `https://api.fanasa.net.local/development/organization-hr/v1` است و مسیرهای جدول با `/tenants/{tenantId}` به آن افزوده می‌شوند. ingress Nginx سه مسیر مجاز را صریحاً به `/api/organization-hr/v1/tenants/{tenantId}` روی upstream خصوصی HTTPS بازنویسی می‌کند؛ `auth_request` خصوصی، محدودیت نرخ موجود و بدنه ۶۴ KiB دارد. پروفایل جدید APISIX بدون rewrite از `/api/organization-hr/v1` استفاده می‌کند و هنوز پذیرش native HR ندارد. قرارداد JSON منتشرشده هر دو server را با وضعیت مستقل معرفی می‌کند.
+در استقرار توسعه موجود، نشانی ثبت‌شده در metadata و OpenAPI منتشرشده `https://api.app.fanasacloud.ir/development/organization-hr/v1` است و مسیرهای جدول با `/tenants/{tenantId}` به آن افزوده می‌شوند. ingress Nginx سه مسیر مجاز را صریحاً به `/api/organization-hr/v1/tenants/{tenantId}` روی upstream خصوصی HTTPS بازنویسی می‌کند؛ `auth_request` خصوصی، محدودیت نرخ موجود و بدنه ۶۴ KiB دارد. پروفایل جدید APISIX بدون rewrite از `/api/organization-hr/v1` استفاده می‌کند و هنوز پذیرش native HR ندارد. قرارداد JSON منتشرشده هر دو server را با وضعیت مستقل معرفی می‌کند.
 
 | فراخوانی | کاربرد |
 | --- | --- |

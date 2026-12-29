@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "environment": "development",
-  "source": "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api.git",
+  "source": "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api.git",
   "sourceBranch": "develop",
   "ciEngine": "GitLab CI",
   "ciConfigPath": ".gitlab-ci.hr-development.yml",
@@ -10,10 +10,10 @@
   "runner": { "projectLocked": true, "protectedOnly": true, "concurrent": 1, "privileged": false, "hostSocketInJobs": false, "memoryMiB": 768, "memoryAndSwapMiB": 1536, "cpus": 1 },
   "cdMode": "bounded-systemd-development",
   "gitOpsPromotion": "adapter-pending",
-  "publicBaseUrl": "https://api.fanasa.net.local/development/organization-hr/v1",
-  "documentationUrl": "https://platform.fanasa.net.local/OrganizationHr",
+  "publicBaseUrl": "https://api.app.fanasacloud.ir/development/organization-hr/v1",
+  "documentationUrl": "https://platform.app.fanasacloud.ir/OrganizationHr",
   "upstreamUrl": "https://127.0.0.1:5193/api/organization-hr/v1",
-  "upstreamTlsName": "organization-hr-upstream.fanasa.net.local",
+  "upstreamTlsName": "organization-hr-upstream.app.fanasacloud.ir",
   "product": { "key": "organization-fabric", "audience": "fanasa-organization-fabric", "owner": "platform", "center": "fanasa.ayin" },
   "serviceClient": {
     "clientId": "fanasa-organization-hr-development",

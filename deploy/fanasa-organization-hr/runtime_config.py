@@ -22,8 +22,8 @@ import tempfile
 import uuid
 import xml.etree.ElementTree as ET
 
-ISSUER = "https://sso.fanasa.net.local/realms/fanasa"
-TLS_NAME = "organization-hr-upstream.fanasa.net.local"
+ISSUER = "https://sso.app.fanasacloud.ir/realms/fanasa"
+TLS_NAME = "organization-hr-upstream.app.fanasacloud.ir"
 MAX_JSON = 65536
 MAX_STATE_SNAPSHOT = 64 * 1024 * 1024
 TABLES = {

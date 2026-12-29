@@ -29,7 +29,7 @@ The final change after the 30 workbench browser checks only changes session labe
 
 ## VPS result
 
-Destination: `62.60.199.135`, existing development service at `platform.fanasa.net.local`.
+Destination: `62.60.199.135`, existing development service at `platform.app.fanasacloud.ir`.
 
 - Active path: `/opt/fanasa-access-management/development/releases/xacml-workbench-20261012-03`.
 - Prior release retained: `/opt/fanasa-access-management/development/releases/tenant-management-20261008`.
@@ -39,7 +39,7 @@ Destination: `62.60.199.135`, existing development service at `platform.fanasa.n
 - HTTPS Gateway check with certificate validation: `/health/live` 200, `/Governance` 302, `/PolicyWorkbench` 302, `/api/workbench` 401. Anonymous state/export/history all 401; static `/workbench/index.html` 404; workbench JavaScript loads successfully.
 - Actual VPS native smoke: all four decisions, two obligations, failed resource obligation with zero effect, successful one save/one meter unit, replay with no duplicate effect. Only the isolated laboratory was reset afterwards; operational state was not reset.
 
-Entry points: [Governance](https://platform.fanasa.net.local/Governance), [Policy workbench](https://platform.fanasa.net.local/PolicyWorkbench).
+Entry points: [Governance](https://platform.app.fanasacloud.ir/Governance), [Policy workbench](https://platform.app.fanasacloud.ir/PolicyWorkbench).
 
 This publication deploys the UI, protected laboratory and current application build to the existing VPS development service. It does not activate the operational policy claims path, lifecycle worker, or commercial Gateway admission. Laboratory author/reviewer labels are not separate authenticated production administrators; Governance retains its actual independent administrator requirement.
 

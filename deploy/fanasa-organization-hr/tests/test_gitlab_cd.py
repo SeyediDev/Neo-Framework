@@ -9,7 +9,7 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 SHA = "a" * 40
 PIPELINE = {"id": 7, "project_id": 2, "sha": SHA, "ref": "develop", "status": "success", "source": "push",
-            "web_url": "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api/-/pipelines/7"}
+            "web_url": "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api/-/pipelines/7"}
 JOB = {"id": 9, "name": "hr_verify_package", "status": "success", "allow_failure": False, "tag": False,
        "ref": "develop", "commit": {"id": SHA}, "pipeline": {"id": 7}, "runner": {"id": 3}}
 

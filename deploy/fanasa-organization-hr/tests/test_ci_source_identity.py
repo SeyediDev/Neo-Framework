@@ -18,7 +18,7 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 SHA = "a" * 40
-REPOSITORY = "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api.git"
+REPOSITORY = "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api.git"
 WEB = "products/Fanasa.AccessManagement/src/Fanasa.AccessManagement.Web"
 IMPLEMENTATION = "docs/fanasa-platform-control-center/workstreams/contract-policy/implementation"
 DEPLOY = "deploy/fanasa-organization-hr"

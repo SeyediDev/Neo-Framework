@@ -23,7 +23,7 @@ SUITES = {"tests-Organization.Hr.Tests", "tests-Organization.Bearer.Tests", "tes
           "tests-Workbench.Boundary.Tests", "tests-ProductRegistration.Tests", "tests-native-workbench",
           "tests-organization-temporal-ui"}
 REPOSITORIES = {"https://github.com/SeyediDev/Neo-Framework.git",
-                "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api.git"}
+                "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api.git"}
 
 
 class BoundedTarInfo(tarfile.TarInfo):

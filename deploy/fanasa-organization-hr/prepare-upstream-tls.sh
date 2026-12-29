@@ -27,10 +27,10 @@ openssl req -new -x509 -newkey rsa:3072 -nodes -days 365 -sha256 \
     -addext 'basicConstraints=critical,CA:TRUE,pathlen:0' \
     -addext 'keyUsage=critical,keyCertSign,cRLSign' >/dev/null 2>&1
 openssl req -new -newkey rsa:3072 -nodes -sha256 \
-    -subj '/CN=organization-hr-upstream.fanasa.net.local' \
+    -subj '/CN=organization-hr-upstream.app.fanasacloud.ir' \
     -keyout "$identity_dir/server.key" -out "$identity_dir/server.csr" >/dev/null 2>&1
 printf '%s\n' 'basicConstraints=critical,CA:FALSE' 'keyUsage=critical,digitalSignature,keyEncipherment' \
-    'extendedKeyUsage=serverAuth' 'subjectAltName=DNS:organization-hr-upstream.fanasa.net.local' > "$identity_dir/server.ext"
+    'extendedKeyUsage=serverAuth' 'subjectAltName=DNS:organization-hr-upstream.app.fanasacloud.ir' > "$identity_dir/server.ext"
 openssl x509 -req -sha256 -days 90 -in "$identity_dir/server.csr" \
     -CA "$identity_dir/ca.crt" -CAkey "$identity_dir/ca.key" -CAcreateserial \
     -extfile "$identity_dir/server.ext" -out "$identity_dir/server.crt" >/dev/null 2>&1

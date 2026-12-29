@@ -7,7 +7,7 @@
   "owner": "platform",
   "ownerTenantId": null,
   "consumerTenantId": "",
-  "issuer": "https://sso.fanasa.net.local/realms/fanasa",
+  "issuer": "https://sso.app.fanasacloud.ir/realms/fanasa",
   "audience": "fanasa-organization-fabric",
   "clientId": "",
   "subjectId": "",

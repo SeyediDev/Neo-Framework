@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://api.fanasa.net.local/development/organization-hr/v1",
+      "url": "https://api.app.fanasacloud.ir/development/organization-hr/v1",
       "description": "Development Gateway; activation status is shown in the authenticated OrganizationHr page."
     },
     {
@@ -190,7 +190,7 @@
         "type": "oauth2",
         "flows": {
           "clientCredentials": {
-            "tokenUrl": "https://sso.fanasa.net.local/realms/fanasa/protocol/openid-connect/token",
+            "tokenUrl": "https://sso.app.fanasacloud.ir/realms/fanasa/protocol/openid-connect/token",
             "scopes": {
               "organization.hr.read": "Read an explicitly authorized tenant chart.",
               "organization.hr.write": "Modify an explicitly authorized tenant chart."

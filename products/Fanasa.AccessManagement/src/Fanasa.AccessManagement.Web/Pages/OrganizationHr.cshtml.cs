@@ -9,7 +9,7 @@ namespace Fanasa.AccessManagement.Web.Pages;
 [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme, Policy = "PlatformAdmin")]
 public sealed class OrganizationHrModel(IConfiguration configuration, IWebHostEnvironment environment) : PageModel
 {
-    public const string CanonicalBaseUrl = "https://api.fanasa.net.local/development/organization-hr/v1";
+    public const string CanonicalBaseUrl = "https://api.app.fanasacloud.ir/development/organization-hr/v1";
     public string ApiBaseUrl { get; private set; } = CanonicalBaseUrl;
     public string? Authority { get; private set; }
     public string? ClientId { get; private set; }

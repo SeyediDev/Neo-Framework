@@ -28,7 +28,7 @@
             <label>نام سامانه<input asp-for="Input.DisplayName" required maxlength="160" /></label>
             <label>مرکز قابلیت<select asp-for="Input.Center" required><option value="">انتخاب مرکز</option>@foreach (var center in Fanasa.AccessManagement.Web.CapabilityCatalog.All) { <option value="@center.Audience">@center.Name</option> }</select></label>
             <label>سازمان<select asp-for="Input.TenantId" required><option value="">انتخاب سازمان</option>@foreach (var tenant in Model.Tenants) { <option value="@tenant.Id">@tenant.Name</option> }</select></label>
-            <label>نشانی ورود<input asp-for="Input.Url" type="url" dir="ltr" required maxlength="1024" placeholder="https://system.fanasa.net.local/" /></label>
+            <label>نشانی ورود<input asp-for="Input.Url" type="url" dir="ltr" required maxlength="1024" placeholder="https://system.app.fanasacloud.ir/" /></label>
             <label>لینک کانبان (اختیاری)<input asp-for="Input.BoardUrl" type="url" dir="ltr" maxlength="1024" /></label>
             <details open="@string.IsNullOrEmpty(Model.Input.Key)" style="grid-column:1/-1"><summary>شناسه‌های اتصال</summary><p class="muted">شناسه‌ها باید با ثبت موجود سامانه و SSO هماهنگ باشند. رمز یا توکن وارد نکنید.</p>
                 <label>کلید یکتای سامانه<input asp-for="Input.Key" dir="ltr" required maxlength="90" /></label>

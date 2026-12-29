@@ -4,7 +4,7 @@
 
 کد بخش discovery پنجره واحد از کامیت
 `4f99dc8cc9c866f769a3e79ff0baaadfd6d6e04e` در محیط **development** VPS منتشر شد.
-نشانی canonical: `https://hub.fanasa.net.local/`.
+نشانی canonical: `https://hub.app.fanasacloud.ir/`.
 انتشار production، تغییر مجوز، ثبت محصول یا پرداخت در این مرحله انجام نشد.
 
 ## امانت و انتشار

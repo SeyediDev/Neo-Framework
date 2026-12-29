@@ -17,7 +17,7 @@ namespace Fanasa.UnifiedPortal.Web;
 public sealed record ConsumerBillingOptions(bool Enabled, Uri? GatewayOrigin, string Audience, string Scope, string ClientId, string Authority)
 {
     public bool IsConfigured => Enabled && GatewayOrigin is not null && GatewayOrigin.Scheme == "https"
-        && GatewayOrigin.Host.Equals("api.fanasa.net.local", StringComparison.OrdinalIgnoreCase) && GatewayOrigin.Port == 443
+        && GatewayOrigin.Host.Equals("api.app.fanasacloud.ir", StringComparison.OrdinalIgnoreCase) && GatewayOrigin.Port == 443
         && GatewayOrigin.AbsolutePath == "/" && GatewayOrigin.UserInfo.Length == 0 && GatewayOrigin.Query.Length == 0 && GatewayOrigin.Fragment.Length == 0
         && Label(Audience) && Label(Scope)
         && !Scope.Any(char.IsWhiteSpace) && Label(ClientId) && Uri.TryCreate(Authority, UriKind.Absolute, out var issuer)
@@ -28,7 +28,7 @@ public sealed record ConsumerBillingOptions(bool Enabled, Uri? GatewayOrigin, st
     {
         var origin = configuration["ConsumerBilling:GatewayOrigin"];
         Uri? gateway = Uri.TryCreate(origin, UriKind.Absolute, out var parsed) && parsed.Scheme == "https"
-            && parsed.Host.Equals("api.fanasa.net.local", StringComparison.OrdinalIgnoreCase)
+            && parsed.Host.Equals("api.app.fanasacloud.ir", StringComparison.OrdinalIgnoreCase)
             && parsed.Port == 443 && parsed.AbsolutePath == "/" && parsed.UserInfo.Length == 0
             && parsed.Query.Length == 0 && parsed.Fragment.Length == 0 ? parsed : null;
         // Financial reads never silently fall back to the catalog's direct PCC origin.

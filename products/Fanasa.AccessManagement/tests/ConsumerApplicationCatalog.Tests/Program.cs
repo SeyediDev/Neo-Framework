@@ -417,7 +417,7 @@ sealed class Fixture : IAsyncDisposable
     private PlatformProduct Product(string key, Guid owner, string mode = "saas", bool published = true, string repository = "PRIVATE-repository")
     {
         var product = Registry.Create(new(Guid.NewGuid(), key, "Synthetic " + key, "synthetic." + key, "fanasa.rayan",
-            "https://synthetic.fanasa.net.local/" + key, repository, owner, "PRIVATE-owner",
+            "https://synthetic.app.fanasacloud.ir/" + key, repository, owner, "PRIVATE-owner",
             new() { ["private.credential"] = "PRIVATE-attribute" }), "synthetic-fixture");
         ChangeProduct(product, value => { value["publishAsApplication"] = published; value["tenancyMode"] = mode; value["origin"] = "managed"; });
         return product;

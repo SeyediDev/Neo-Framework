@@ -51,7 +51,7 @@
 
 ## گام‌های عملیاتی باقی‌مانده
 
-`ConsumerBilling.Enabled=false` و GatewayOrigin/Audience/Scope خالی‌اند. مجوز انسانی فقط انتقال سمت سرور به `https://api.fanasa.net.local:443/` را در بر می‌گیرد. این ادغام ورود واقعی، درخواست به Gateway، تغییر client/scope/grant، پرداخت، انتقال پول، SSH، push یا نصب انجام نداد.
+`ConsumerBilling.Enabled=false` و GatewayOrigin/Audience/Scope خالی‌اند. مجوز انسانی فقط انتقال سمت سرور به `https://api.app.fanasacloud.ir:443/` را در بر می‌گیرد. این ادغام ورود واقعی، درخواست به Gateway، تغییر client/scope/grant، پرداخت، انتقال پول، SSH، push یا نصب انجام نداد.
 
 پیش از انتشار، مالکان باید تغییرات بعدی Portal/Gateway را با این شاخه تطبیق دهند و CI معتبر روی commit نهایی، به‌ویژه suiteهای مالی جدید و آزمون بودجهٔ ترکیبی، اجرا شود. سپس پیکربندی و پذیرش زندهٔ مالی و طرح واقعی HR→PIP→PDP با هویت، route/mTLS، تازگی شاهد و رد دسترسی مستقل تکمیل شوند. نتیجهٔ پیش‌بررسی آفلاین جای هیچ‌یک از این شواهد نیست.
 

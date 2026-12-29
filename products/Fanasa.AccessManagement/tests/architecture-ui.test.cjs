@@ -23,7 +23,7 @@ test('architecture selection, future actions, filters and unknown deep links',()
   buttons.find(b=>b.dataset.system==='developer').listeners.click();
   assert.equal(elements.get('arch-stage').textContent,'پذیرش‌نشده');
   assert.match(elements.get('arch-evidence').textContent,/localhost فقط محیط توسعه/);
-  assert.equal(elements.get('arch-local').href,'https://developer.fanasa.net.local/?workspace=studio&view=roadmap');
+  assert.equal(elements.get('arch-local').href,'https://developer.app.fanasacloud.ir/?workspace=studio&view=roadmap');
   buttons.find(b=>b.dataset.system==='policy').listeners.click();
   assert.match(elements.get('arch-relation').textContent,/PDP شمارنده یا بودجه را تغییر نمی‌دهد/);
   assert.match(elements.get('arch-evidence').textContent,/انطباق کامل پروفایل منتخب پذیرش نشده/);

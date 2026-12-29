@@ -72,7 +72,7 @@ scope مالی downstream نداریم. این اصلاح scope، audience یا 
   شد. release قبلی `77f043fb2ba2f892022b00bc03ba1e6f696a6d96` برای rollback محفوظ است.
 - probe VPS، health، `no-store`، عدم افشای سازمان/محصول به ناشناس، script کاتالوگ
   و ۱۴ mount مرکز را تأیید کرد. اتصال کاتالوگ همچنان `NotConfigured` است.
-- HTTPS رسمی `https://hub.fanasa.net.local/health/live` از رایانه 200/Healthy و
+- HTTPS رسمی `https://hub.app.fanasacloud.ir/health/live` از رایانه 200/Healthy و
   `/?handler=Workspace` برابر 200، `no-store`، `SignInRequired`، صفر
   سازمان/محصول و discovery برابر `NotConfigured` بود. اجرای sandbox ابتدا رد
   اتصال داد؛ همان درخواست بدون تغییر TLS/trust در اجرای مجاز موفق شد.

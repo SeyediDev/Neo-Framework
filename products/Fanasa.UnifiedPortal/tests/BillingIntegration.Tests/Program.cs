@@ -28,7 +28,7 @@ var consumer = Guid.Parse("66666666-7777-4888-8999-aaaaaaaaaaaa");
 void Check(bool valid, string name) { if (!valid) throw new Exception(name); checks++; Console.WriteLine("PASS " + name); }
 var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
 {
-    ["ConsumerBilling:Enabled"] = "true", ["ConsumerBilling:GatewayOrigin"] = "https://api.fanasa.net.local/",
+    ["ConsumerBilling:Enabled"] = "true", ["ConsumerBilling:GatewayOrigin"] = "https://api.app.fanasacloud.ir/",
     ["ConsumerBilling:Audience"] = "fanasa-api", ["ConsumerBilling:Scope"] = "billing.read",
     ["Authentication:ClientId"] = "unified-portal", ["Authentication:Authority"] = "https://identity.example.invalid/realms/fanasa",
     ["PlatformControlCenter:BaseUrl"] = "https://pcc.example.invalid/"
@@ -41,7 +41,7 @@ foreach (var origin in new[] { "https://pcc.example.invalid/", "http://gateway.e
     configuration["ConsumerBilling:GatewayOrigin"] = origin;
     Check(!ConsumerBillingOptions.Read(configuration).IsConfigured, "direct PCC and invalid Gateway origin are unconfigured");
 }
-configuration["ConsumerBilling:GatewayOrigin"] = "https://api.fanasa.net.local/";
+configuration["ConsumerBilling:GatewayOrigin"] = "https://api.app.fanasacloud.ir/";
 using var rsa = RSA.Create(2048); var key = new RsaSecurityKey(rsa) { KeyId = "offline-test-key" };
 var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", subject), new Claim("sid", session)], "OpenIdConnect"));
 string Token(string? audience = null, string? tokenSubject = null, string? tokenSession = null, string? scope = null, string? client = null, DateTimeOffset? expires = null, string? grantType = null)
@@ -184,7 +184,7 @@ var gatewayReader = new GatewayWorkspaceConsumerBillingReader(options, provider,
 var summary = await gatewayReader.ReadAsync(subject, consumer, default);
 Check(summary.Status == "ready" && summary.Usage?.TotalAmount == "9007199254740993.10"
     && summary.Account?.Outstanding == "9007199254740993.10", "full server billing reader uses signed synthetic OIDC session and two actual financial projections");
-Check(gatewayRequests.Count == 2 && gatewayRequests.All(x => x.Target.Host == "api.fanasa.net.local" && x.Bearer == token)
+Check(gatewayRequests.Count == 2 && gatewayRequests.All(x => x.Target.Host == "api.app.fanasacloud.ir" && x.Bearer == token)
     && gatewayRequests[1].Target.AbsolutePath == "/api/accounting/v1/consumers/" + consumer + "/account"
     && gatewayRequests[1].Target.Query.Length == 0, "both read routes use approved Gateway and bearer header without subject or catalog credential");
 Check(!JsonSerializer.Serialize(summary).Contains(token) && !JsonSerializer.Serialize(summary).Contains(subject), "financial reader bootstrap data excludes subject and token");

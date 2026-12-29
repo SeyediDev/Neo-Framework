@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Fanasa.UsageAccounting.PortalTransport;
 
-var origin = new Uri("https://platform.fanasa.net.local/");
+var origin = new Uri("https://platform.app.fanasacloud.ir/");
 var consumer = Guid.Parse("11111111-1111-1111-1111-111111111111");
 var from = DateTimeOffset.Parse("2026-10-01T00:00:00Z", CultureInfo.InvariantCulture);
 var to = DateTimeOffset.Parse("2026-11-01T00:00:00Z", CultureInfo.InvariantCulture);
@@ -109,7 +109,7 @@ await Run("exact origin route, trusted bearer, no subject input or cookies", asy
     {
         Check(request.Method == HttpMethod.Get, "GET");
         Check(request.RequestUri!.GetLeftPart(UriPartial.Authority)
-            == "https://platform.fanasa.net.local", "Exact origin");
+            == "https://platform.app.fanasacloud.ir", "Exact origin");
         Check(request.RequestUri.AbsolutePath
             == $"/api/accounting/v1/consumers/{consumer:D}/usage-report", "Exact route");
         var query = Uri.UnescapeDataString(request.RequestUri.Query);
@@ -412,12 +412,12 @@ await Run("invalid origin and period rejected before credential/send", async () 
 {
     foreach (var url in new[]
     {
-        "http://platform.fanasa.net.local/",
-        "https://platform.fanasa.net.local:8443/",
-        "https://user:pass@platform.fanasa.net.local/",
-        "https://platform.fanasa.net.local/path",
-        "https://platform.fanasa.net.local/?x=1",
-        "https://platform.fanasa.net.local/#fragment"
+        "http://platform.app.fanasacloud.ir/",
+        "https://platform.app.fanasacloud.ir:8443/",
+        "https://user:pass@platform.app.fanasacloud.ir/",
+        "https://platform.app.fanasacloud.ir/path",
+        "https://platform.app.fanasacloud.ir/?x=1",
+        "https://platform.app.fanasacloud.ir/#fragment"
     })
     {
         using var handler = new FakeHandler((_, _) => throw new Exception("Must not send"));

@@ -1,0 +1,95 @@
+@page
+@model Fanasa.AccessManagement.Web.Pages.IdentityModel
+@{
+    ViewData["Title"] = "فابریک هویت و دسترسی";
+}
+<link rel="stylesheet" href="~/css/identity.css" asp-append-version="true" />
+
+<div id="iga-app" class="iga" data-tab="@Model.InitialTab" data-can-manage="@Model.CanManage.ToString().ToLowerInvariant()" data-directory-mode="@Model.DirectoryMode" data-api="/api/iga">
+    @Html.AntiForgeryToken()
+    <header class="iga-intro">
+        <div class="iga-intro__copy">
+            <span class="iga-eyebrow">IDENTITY FABRIC · IGA</span>
+            <h2>هویت، نقش و سازمان؛ در یک تجربهٔ یکپارچه</h2>
+            <p>کاربر را در SSO تعریف کنید، نقش‌های استاندارد هر برنامه را به سیت سازمانی یا مستقیم به فرد بدهید و نتیجه را از دید کنترل‌پلین و دیتاپلین بررسی کنید. یک هویت می‌تواند در چند سازمان و چند سیت عضو باشد؛ دسترسی‌ها از همهٔ آن‌ها محاسبه می‌شود.</p>
+            <div class="iga-intro__actions">
+                <button type="button" class="iga-btn iga-btn--secondary" id="iga-quick-decide">ارزیابی یک دسترسی</button>
+                @if (Model.CanManage)
+                {
+                    <button type="button" class="iga-btn iga-btn--primary" id="iga-open-create-user">تعریف کاربر در SSO</button>
+                }
+                <a class="iga-btn iga-btn--ghost" asp-page="/Organization">استودیوی چارت سازمانی</a>
+            </div>
+        </div>
+        <div class="iga-intro__mark" aria-hidden="true">
+            <span class="iga-tile"></span>
+            <span class="iga-tile"></span>
+            <span class="iga-tile"></span>
+            <span class="iga-tile"></span>
+            <span class="iga-tile"></span>
+            <span class="iga-tile"></span>
+            <span class="iga-tile"></span>
+            <span class="iga-tile"></span>
+            <span class="iga-tile"></span>
+        </div>
+    </header>
+
+    @if (!Model.CanManage)
+    {
+        <section class="iga-state iga-state--denied" role="alert">
+            <h3>دسترسی مدیریت فابریک هویت را ندارید</h3>
+            <p>برای مشاهده و مدیریت این کارگاه به مجوز <code dir="ltr">platform.admin</code> یا مجوز مدیریت سازمان (<code dir="ltr">tenancy.manage</code> / <code dir="ltr">organization.write</code>) نیاز دارید. نمایش این صفحه به‌تنهایی هیچ دسترسی ایجاد نمی‌کند.</p>
+        </section>
+    }
+    else
+    {
+        <section id="iga-stats" class="iga-stats" aria-label="شاخص‌های فابریک هویت"></section>
+        <p id="iga-mode-note" class="iga-banner iga-banner--info"></p>
+
+        <nav class="iga-tabs" role="tablist" aria-label="بخش‌های فابریک هویت">
+            <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">نمای کلی</button>
+            <button type="button" role="tab" id="tab-people" aria-controls="panel-people" aria-selected="false" tabindex="-1" data-tab="people">کاربران SSO</button>
+            <button type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="false" tabindex="-1" data-tab="apps">برنامه‌ها و نقش‌ها</button>
+            <button type="button" role="tab" id="tab-org" aria-controls="panel-org" aria-selected="false" tabindex="-1" data-tab="org">چارت و سیت‌ها</button>
+            <button type="button" role="tab" id="tab-access" aria-controls="panel-access" aria-selected="false" tabindex="-1" data-tab="access">تخصیص دسترسی</button>
+            <button type="button" role="tab" id="tab-plane" aria-controls="panel-plane" aria-selected="false" tabindex="-1" data-tab="plane">کنترل‌پلین و دیتاپلین</button>
+            <button type="button" role="tab" id="tab-evidence" aria-controls="panel-evidence" aria-selected="false" tabindex="-1" data-tab="evidence">شواهد</button>
+        </nav>
+
+        <p id="iga-toast" class="iga-toast" role="status" aria-live="polite" hidden></p>
+        <div id="iga-loading" class="iga-state" role="status">در حال بارگذاری فابریک هویت…</div>
+        <div id="iga-error" class="iga-state iga-state--error" role="alert" hidden></div>
+
+        <div id="iga-panels">
+            <section id="panel-overview" class="iga-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="0"></section>
+            <section id="panel-people" class="iga-panel" role="tabpanel" aria-labelledby="tab-people" tabindex="0" hidden></section>
+            <section id="panel-apps" class="iga-panel" role="tabpanel" aria-labelledby="tab-apps" tabindex="0" hidden></section>
+            <section id="panel-org" class="iga-panel" role="tabpanel" aria-labelledby="tab-org" tabindex="0" hidden></section>
+            <section id="panel-access" class="iga-panel" role="tabpanel" aria-labelledby="tab-access" tabindex="0" hidden></section>
+            <section id="panel-plane" class="iga-panel" role="tabpanel" aria-labelledby="tab-plane" tabindex="0" hidden></section>
+            <section id="panel-evidence" class="iga-panel" role="tabpanel" aria-labelledby="tab-evidence" tabindex="0" hidden></section>
+        </div>
+    }
+
+    <div id="iga-modal" class="iga-modal" hidden>
+        <div class="iga-modal__backdrop" data-close-modal="true"></div>
+        <div class="iga-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="iga-modal-title" tabindex="-1">
+            <header class="iga-modal__head">
+                <h3 id="iga-modal-title"></h3>
+                <button type="button" class="iga-icon-btn" data-close-modal="true" aria-label="بستن پنجره">×</button>
+            </header>
+            <div id="iga-modal-body" class="iga-modal__body"></div>
+        </div>
+    </div>
+</div>
+
+<noscript>
+    <section class="iga-state">
+        <h3>برای استفاده از کارگاه فابریک هویت، جاوااسکریپت را فعال کنید</h3>
+        <p>فهرست و APIهای مدیریتی از مسیر <code dir="ltr">/api/iga</code> و مستندات <code dir="ltr">docs/IDENTITY-FABRIC-IGA.fa.md</code> در دسترس‌اند.</p>
+    </section>
+</noscript>
+
+@section Scripts {
+    <script src="~/js/identity.js" asp-append-version="true"></script>
+}

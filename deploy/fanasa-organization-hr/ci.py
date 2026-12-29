@@ -43,7 +43,7 @@ SEALED_EVIDENCE_PATHS = {"deploy/fanasa-organization-hr/hr-read-profile-v3/contr
                          "deploy/fanasa-organization-hr/hr-read-host-v3-r3/verification.log"}
 EXCLUDED_PARTS = {"bin", "obj", ".artifacts", ".build", ".tools", "node_modules", "evidence", ".runs", "data", "App_Data", "__pycache__"}
 REPOSITORIES = {"https://github.com/SeyediDev/Neo-Framework.git",
-                "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api.git"}
+                "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api.git"}
 WORKSPACE_GENERATED = {"bin", "obj", ".runs", "__pycache__"}
 REQUIRED_TEST_GATES = {f"tests-{suite}" for suite in SUITES} | {"tests-native-workbench", "tests-organization-temporal-ui"}
 MIN_ORGANIZATION_UI_TESTS = 44
@@ -119,7 +119,7 @@ def ci_origin(source: dict) -> dict:
         if (any(not re.fullmatch(r"[1-9][0-9]*", result[key] or "") for key in ("projectId", "pipelineId", "jobId"))
                 or result["projectId"] != "2" or result["commit"] != source["gitBaseCommit"]
                 or result["ref"] != "develop" or not result["protected"]
-                or source["repository"] != "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api.git"):
+                or source["repository"] != "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api.git"):
             raise RuntimeError("GitLab CI origin does not match the fixed protected HR development project.")
         return result
     return {"engine": "local-operator" if source["dirty"] else "SCM-build", "commit": source["gitBaseCommit"]}

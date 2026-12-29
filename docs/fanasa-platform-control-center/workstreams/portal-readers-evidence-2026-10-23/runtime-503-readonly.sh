@@ -76,7 +76,7 @@ secret=get(portal,"PlatformControlCenter:ClientSecret")
 scope=get(portal,"PlatformControlCenter:Scope") or "platform.catalog"
 probe={"tokenPersisted":False,"tlsVerification":"system CA and hostname verification"}
 try:
-    if urllib.parse.urlsplit(authority).hostname!="sso.fanasa.net.local": raise ValueError("Unexpected authority")
+    if urllib.parse.urlsplit(authority).hostname!="sso.app.fanasacloud.ir": raise ValueError("Unexpected authority")
     if urllib.parse.urlsplit(base).hostname not in ("127.0.0.1","localhost"): raise ValueError("Unexpected API target")
     form=urllib.parse.urlencode({"grant_type":"client_credentials","client_id":client,"client_secret":secret,"scope":scope}).encode()
     status,body,_=request(authority.rstrip("/")+"/protocol/openid-connect/token",form)

@@ -59,8 +59,8 @@ Dictionary<string, string> Input(string key, string token) => new()
 {
     ["Input.Key"] = key, ["Input.DisplayName"] = "سامانه نمونه", ["Input.Audience"] = "synthetic-system",
     ["Input.Center"] = "fanasa.rayan", ["Input.TenantId"] = registry.Tenants().Single().Id.ToString(),
-    ["Input.Owner"] = "platform", ["Input.Url"] = "https://sample.fanasa.net.local/",
-    ["Input.BoardUrl"] = "https://sample.fanasa.net.local/boards/1", ["__RequestVerificationToken"] = token
+    ["Input.Owner"] = "platform", ["Input.Url"] = "https://sample.app.fanasacloud.ir/",
+    ["Input.BoardUrl"] = "https://sample.app.fanasacloud.ir/boards/1", ["__RequestVerificationToken"] = token
 };
 async Task<HttpResponseMessage> Post(HttpClient client, string handler, Dictionary<string, string> fields) =>
     await client.PostAsync("/ProductRegistration?handler=" + handler, new FormUrlEncodedContent(fields));
@@ -114,9 +114,9 @@ try
     }
     foreach (var (field, value) in new[]
     {
-        ("Input.Url", "http://sample.fanasa.net.local/"), ("Input.Url", "https://public.example/"),
-        ("Input.Url", "https://user:secret@sample.fanasa.net.local/"), ("Input.Url", "https://sample.fanasa.net.local/?token=secret"),
-        ("Input.BoardUrl", "https://other.fanasa.net.local/boards/1"), ("Input.Center", "invented-center"),
+        ("Input.Url", "http://sample.app.fanasacloud.ir/"), ("Input.Url", "https://public.example/"),
+        ("Input.Url", "https://user:secret@sample.app.fanasacloud.ir/"), ("Input.Url", "https://sample.app.fanasacloud.ir/?token=secret"),
+        ("Input.BoardUrl", "https://other.app.fanasacloud.ir/boards/1"), ("Input.Center", "invented-center"),
         ("Input.TenantId", Guid.NewGuid().ToString()), ("Input.Key", "developer-reserved"), ("Input.DisplayName", "")
     })
     {

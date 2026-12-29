@@ -1,7 +1,7 @@
 # استقرار مرکز راهبری پلتفرم فن‌آسا
 
 نام رسمی: `Fanasa Platform Control Center`. نام‌های فنی پروژه و client فعلاً
-برای سازگاری حفظ می‌شوند. میزبان مقصد: `platform.fanasa.net.local`؛ `access`
+برای سازگاری حفظ می‌شوند. میزبان مقصد: `platform.app.fanasacloud.ir`؛ `access`
 و callbackهای قبلی در دورهٔ مهاجرت برای سازگاری باقی می‌مانند.
 
 سرویس باید با user جداگانه و environment file خارج از Git اجرا شود:
@@ -16,7 +16,7 @@ Authentication__ClientSecret=
 در Keycloak برای همین client، callback دقیق زیر ثبت شود:
 
 ```text
-https://platform.fanasa.net.local/signin-oidc
+https://platform.app.fanasacloud.ir/signin-oidc
 ```
 
 و logout return URL نیز دقیق و allow-listed باشد. برای local development می‌توان

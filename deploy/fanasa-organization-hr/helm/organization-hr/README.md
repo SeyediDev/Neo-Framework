@@ -50,13 +50,13 @@ boundaries, enforced by `/adapter/runtime_config.py` in the web image:
 | `Accounting:DataDirectory` | `/state/web/accounting` |
 | `Organization:RequireSubscription` | `true`, explicitly set |
 | `Organization:HrApi:DeploymentMetadataPath` | `/runtime-config/deployment.json` |
-| `Authentication:Authority` and HR authority | `https://sso.fanasa.net.local/realms/fanasa` |
+| `Authentication:Authority` and HR authority | `https://sso.app.fanasacloud.ir/realms/fanasa` |
 | `Platform:CaFile` | `/tls/platform-ca.crt` |
 | HR server certificate and key | `/tls/server.crt`, `/tls/server.key` |
 
 The configuration must retain the approved HR service client, subject, audience,
 distinct scopes, actual Gateway certificate pin and exact host allowlist, including
-`organization-hr-upstream.fanasa.net.local`. HR is explicitly enabled; legacy import,
+`organization-hr-upstream.app.fanasacloud.ir`. HR is explicitly enabled; legacy import,
 automatic bootstrap enrollment, payments and outbox dispatch are disabled in this
 candidate. The chart does not synthesize those settings or create an identity.
 Only the existing human SSO client secret belongs in runtime configuration;

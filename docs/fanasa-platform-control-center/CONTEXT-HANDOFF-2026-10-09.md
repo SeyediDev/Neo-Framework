@@ -22,9 +22,9 @@
 | ورک‌تری منبع | C:\Users\JavadSeyediPC\.codex\worktrees\8f13\Neo |
 | مسیر فنی محصول | products/Fanasa.AccessManagement |
 | پروژه/client سازگار | Fanasa.AccessManagement.Web / fanasa-access-management-web |
-| میزبان اصلی در مستندات جدید | https://platform.fanasa.net.local |
-| میزبان سازگار قدیمی | https://access.fanasa.net.local |
-| issuer هویت مرکزی | https://sso.fanasa.net.local/realms/fanasa |
+| میزبان اصلی در مستندات جدید | https://platform.app.fanasacloud.ir |
+| میزبان سازگار قدیمی | https://access.app.fanasacloud.ir |
+| issuer هویت مرکزی | https://sso.app.fanasacloud.ir/realms/fanasa |
 
 نام نمایشی و معماری باید نام رسمی جدید را داشته باشند. نام‌های فنی قدیمی فعلاً برای سازگاری باقی مانده‌اند؛ تغییر namespace نیازمند بررسی وابستگی‌هاست.
 

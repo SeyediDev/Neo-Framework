@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://platform.fanasa.net.local",
+      "url": "https://platform.app.fanasacloud.ir",
       "description": "Target central origin; new reader endpoints were not deployed in the recorded probe."
     }
   ],

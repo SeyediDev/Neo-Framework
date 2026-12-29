@@ -1,0 +1,21 @@
+{
+  "fixtureOnly": true,
+  "operationalAcceptance": false,
+  "checks": [
+    "unified IGA page loads with six KPI cards and no client errors",
+    "tabs switch panels with click and keyboard and all seven panels render",
+    "people tab shows multi-organization identity, seat roles and effective access",
+    "creating an SSO user joins selected organizations and never exposes the password again",
+    "apps tab lists standard roles and dynamically adds and versions a role for the selected app",
+    "apps tab exposes SSO migration status and evidence without claiming connection",
+    "organization tab defaults to the holding chart and shows seat-derived role bindings",
+    "seat can be created, bound to an app role, assigned to a person and ended through the UI",
+    "selecting an app exposes only its roles and direct assignment updates effective access",
+    "data plane evaluator distinguishes permit, SSO-blocked deny and permission deny",
+    "evidence tab filters audit by kind and search and exposes source limitations",
+    "legacy placeholder routes and landing redirect into the unified IGA tabs",
+    "desktop and mobile layouts have no horizontal overflow and screenshots are captured"
+  ],
+  "blocked": [],
+  "errors": []
+}

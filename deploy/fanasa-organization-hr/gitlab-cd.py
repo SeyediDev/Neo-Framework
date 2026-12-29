@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener, HTTPSHandler
 
-BASE = "https://gitlab.fanasa.net.local"
+BASE = "https://gitlab.app.fanasacloud.ir"
 PROJECT = 2
 PROJECT_PATH = "javadsayedi/organization-hr-api"
 REPOSITORY = BASE + "/" + PROJECT_PATH + ".git"

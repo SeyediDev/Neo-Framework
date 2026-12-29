@@ -103,7 +103,7 @@ print(json.dumps({"noHostPorts":True,"internalNetworks":True,"fixtureEndpointsOn
 unset config_json
 ~~~
 
-The inherited route Host api.fanasa.net.local is an HTTP header inside the fixture network. Candidate source files still contain canonical internal SSO references, but the active generated/runtime overlay must connect only to fixture.invalid services. The root-owned overlay changes tools-image selection and command/resources; owner Lua and acceptance code remain unchanged.
+The inherited route Host api.app.fanasacloud.ir is an HTTP header inside the fixture network. Candidate source files still contain canonical internal SSO references, but the active generated/runtime overlay must connect only to fixture.invalid services. The root-owned overlay changes tools-image selection and command/resources; owner Lua and acceptance code remain unchanged.
 
 ## Images and bounded initialization
 

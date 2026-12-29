@@ -145,7 +145,7 @@ node --test products/Fanasa.UnifiedPortal/tests/service-catalog.test.cjs product
 node --test --test-isolation=none products/Fanasa.UnifiedPortal/tests/workspace-ui.test.cjs
 node products/Fanasa.UnifiedPortal/tests/workspace-transport.test.cjs
 node products/Fanasa.UnifiedPortal/tests/workspace-browser-check.cjs
-& products/Fanasa.UnifiedPortal/tests/Test-PortalHttp.ps1 -BaseUrl https://hub.fanasa.net.local
+& products/Fanasa.UnifiedPortal/tests/Test-PortalHttp.ps1 -BaseUrl https://hub.app.fanasacloud.ir
 & products/Fanasa.UnifiedPortal/tests/Test-PackageLocal.ps1
 ```
 

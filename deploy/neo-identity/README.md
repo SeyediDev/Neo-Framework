@@ -174,12 +174,12 @@ memberships/grants and emits audit events. It does not create new tenants,
 reactivate offboarded members, or assign administrator privileges inside
 third-party products. Those products must map their own roles explicitly.
 
-- `https://sso.fanasa.net.local`: Keycloak and the Fanasa OIDC issuer
-  `https://sso.fanasa.net.local/realms/fanasa`.
-- `https://platform.fanasa.net.local`: مرکز راهبری پلتفرم فن‌آسا
+- `https://sso.app.fanasacloud.ir`: Keycloak and the Fanasa OIDC issuer
+  `https://sso.app.fanasacloud.ir/realms/fanasa`.
+- `https://platform.app.fanasacloud.ir`: مرکز راهبری پلتفرم فن‌آسا
   (`Fanasa Platform Control Center`), the new canonical application host.
-- `https://access.fanasa.net.local`: legacy compatibility host for that application.
-- `https://panel.fanasa.net.local`: compatibility redirect to `access`.
+- `https://access.app.fanasacloud.ir`: legacy compatibility host for that application.
+- `https://panel.app.fanasacloud.ir`: compatibility redirect to `access`.
 
 The SSO hostname is distinct from the user management application. Configure
 Keycloak `KC_HOSTNAME`, every application's OIDC Authority/issuer, and the local
@@ -196,7 +196,7 @@ then with `--apply`. It preserves legacy routing and callbacks, backs up routing
 and environment files on the VPS, verifies nginx configuration, and rolls back
 on deployment errors. Add only the new hostname to client DNS/hosts; do not change
 certificate trust. Verify `/login` redirects with the new exact callback before
-reporting the new link as deployed. Central SSO remains `sso.fanasa.net.local`.
+reporting the new link as deployed. Central SSO remains `sso.app.fanasacloud.ir`.
 
 Both .NET applications send `client_id` in the OIDC logout request while keeping
 `SaveTokens=false`. Verified on the renamed hosts: fresh login, logout

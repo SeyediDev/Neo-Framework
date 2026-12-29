@@ -1,5 +1,9 @@
 # مرکز راهبری پلتفرم فن‌آسا (Fanasa Platform Control Center)
 
+کارگاه یکپارچهٔ **فابریک هویت و دسترسی (IGA)** در `/Identity` نقطهٔ ورود اصلی است: تعریف کاربر در SSO، کاتالوگ استاندارد نقش برنامه‌ها با کلید `{app-key}.{role-slug}`، چارت سازمانی و سیت‌ها، اتصال نقش برنامه به سیت و تخصیص خودکار به متصدی، تخصیص مستقیم RBAC، ارزیابی کنترل‌پلین/دیتاپلین و شواهد ممیزی. `/`، `/Users`، `/Roles` و `/Tenants` به این کارگاه هدایت می‌شوند. ۹ برنامهٔ فن‌آسا و ۵۴ نقش اولیه از کد و مستندات همان برنامه‌ها استخراج شده‌اند؛ سه برنامهٔ سیمرغ، ATS و ایوان‌من طبق شواهد کد هنوز SSO اجباری ندارند و تصمیم دیتاپلین برای آن‌ها منع است. طراحی، API، دادهٔ نمونه، محدودیت شاهد چارت گروه انتخاب و شکاف‌های باز در [سند IGA](docs/IDENTITY-FABRIC-IGA.fa.md) ثبت شده است. آزمون‌ها: `IdentityFabricTests` در `tests/Organization.Tests` و `tests/identity-fabric-browser.cjs`.
+
+پشتیبانی سورس از دامنه عمومی `app.fanasacloud.ir` و یک سطح زیر آن، سازگاری نام‌های داخلی و تنظیم مبدأ توسعه‌دهنده در [قرارداد دامنه‌های عمومی](docs/PUBLIC-APP-DOMAINS.md) آمده است. این تغییر محلی، انتشار یا تغییر DNS، TLS و SSO زنده نیست.
+
 API شخصی اندروید در `GET /api/mobile/catalog/tenants` و `GET /api/mobile/catalog/tenants/{tenantId}/apps` افزوده شده است؛ bearer کاربر با scope مستقل `platform.catalog.self` و public client ثبت‌شده فقط کاتالوگ subject خود را می‌خواند. مسیر delegation سرویس تغییر نکرده است. قابلیت پیش‌فرض غیرفعال است؛ [قرارداد، ثبت مرکزی و نمونه تنظیمات IdP](docs/MOBILE-CATALOG.fa.md) و [آزمون HTTP محلی](tests/MobileApplicationCatalog.Tests/README.md) وضعیت پیاده‌سازی و حدود پذیرش را مشخص می‌کنند. این تغییر ثبت واقعی client، grant، انتشار یا پذیرش ورود دستگاه نیست.
 
 ماژول Contract Policy در DI همین میزبان ثبت شده است: ingress قرارداد با JWT اختصاصی producer، projection/receipt اتمی در Fabric، reader معتبر، سیاست نسخه‌دار مستقل و انتساب صریح نقش محصول. ادامه `0.4.0`، endpoint اختصاصی `POST /api/gateway/decision` و گیرندهٔ مستقیم mTLS/HMAC را اضافه می‌کند؛ guard داخل تراکنش از اجرای درخواست منقضی یا ابطال‌شده جلوگیری می‌کند. فعال‌سازی نیازمند پیکربندی و ثبت‌های معتبر است؛ executor پیش‌فرض Gateway بسته می‌ماند. [راهنمای پایه](../../docs/fanasa-platform-control-center/workstreams/contract-policy/implementation/PCC-INTEGRATION.md) و [اتصال Gateway](../../docs/fanasa-platform-control-center/workstreams/contract-policy/implementation/PCC-GATEWAY.md).
@@ -15,7 +19,7 @@ Keycloak نیست و هویت یا رمز عبور کاربر را ذخیره ن
 
 ماژول ساختار سازمانی در `/Organization` و اکانتینگ مصرفی/پس‌پرداخت در
 `/Accounting` اضافه شده است. واحد، نقش سازمانی، سمت، انتصاب زمان‌دار و نسخه‌های
-تغییر ثبت می‌شوند؛ مجوز نرم‌افزاری از نقش سازمانی به‌صورت خودکار اعطا نمی‌شود.
+تغییر ثبت می‌شوند؛ نقش سازمانی به‌تنهایی مجوز نرم‌افزاری نیست و دسترسی خودکار فقط از اتصال صریح نقش برنامه به سیت در `/Identity` مشتق می‌شود.
 اکانتینگ شامل کیف اعتبار، سقف بدهی، تعرفه شاخص مصرف و صورتحساب ماهانه است.
 مقایسه دو نسخه چارت، تغییرات واحد، نقش، سمت و انتصاب را در سطح فیلد نشان
 می‌دهد؛ نسخه صفر نمای ساختار خالی است. API خواندنی

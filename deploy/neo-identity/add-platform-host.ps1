@@ -1,6 +1,6 @@
 # Run elevated. Preserve unrelated mappings; do not alter certificate trust.
 $ErrorActionPreference = 'Stop'
-$taskHostName = 'platform.fanasa.net.local'
+$taskHostName = 'platform.app.fanasacloud.ir'
 $taskServerIp = '62.60.199.135'
 $taskHostsPath = Join-Path $env:SystemRoot 'System32/drivers/etc/hosts'
 $taskEntries = [System.IO.File]::ReadAllLines($taskHostsPath)

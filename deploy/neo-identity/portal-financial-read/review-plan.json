@@ -21,7 +21,7 @@
     "serviceAccountsEnabled": false
   },
   "accessTokenContract": {
-    "iss": "https://sso.fanasa.net.local/realms/fanasa",
+    "iss": "https://sso.app.fanasacloud.ir/realms/fanasa",
     "audContains": "fanasa-access-management-web",
     "azp": "fanasa-unified-portal-web",
     "scopeContains": "consumer.financial.read",
@@ -41,7 +41,7 @@
   },
   "portalEnvironmentProposal": {
     "ConsumerBilling__Enabled": "false",
-    "ConsumerBilling__GatewayOrigin": "https://api.fanasa.net.local/",
+    "ConsumerBilling__GatewayOrigin": "https://api.app.fanasacloud.ir/",
     "ConsumerBilling__Audience": "fanasa-access-management-web",
     "ConsumerBilling__Scope": "consumer.financial.read"
   },
@@ -53,7 +53,7 @@
   "centralRegistrationProposal": {
     "productKeyProposal": "fanasa-unified-portal",
     "displayName": "پنجره واحد فن‌آسا",
-    "canonicalUrl": "https://hub.fanasa.net.local/",
+    "canonicalUrl": "https://hub.app.fanasacloud.ir/",
     "ownerTenantId": null,
     "primaryCapabilityCenter": null,
     "actualProductId": null,

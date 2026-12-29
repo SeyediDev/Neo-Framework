@@ -23,8 +23,8 @@
   },
   "operationalBindingReady": false,
   "operationalAcceptance": false,
-  "currentHrPanelUrl": "https://platform.fanasa.net.local/OrganizationHr",
-  "acceptedPipelineUrl": "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api/-/pipelines/10",
+  "currentHrPanelUrl": "https://platform.app.fanasacloud.ir/OrganizationHr",
+  "acceptedPipelineUrl": "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api/-/pipelines/10",
   "remainingOperationalInputs": [
     "Accepted HR3 Gateway sender with witness lifetime at most five seconds",
     "Trusted key/pin sources and authenticated unique introspection consumer mapping",

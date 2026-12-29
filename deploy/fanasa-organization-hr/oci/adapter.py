@@ -19,7 +19,7 @@ DIRECTORY = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("hr_verified_bundle", DIRECTORY.parent / "verify_bundle.py")
 BUNDLE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BUNDLE)
-REPOSITORY = "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api.git"
+REPOSITORY = "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api.git"
 BASE_IMAGE = "mcr.microsoft.com/dotnet/aspnet@sha256:0fa044f682cb7d93a5a90401a00c626c66f7b00b86922be9441f869eae039f80"
 BASE_PATTERN = r"mcr\.microsoft\.com/dotnet/aspnet@sha256:[a-f0-9]{64}"
 COMPONENTS = {"web": "Fanasa.AccessManagement.Web.dll", "workbench": "Fanasa.ContractPolicy.Workbench.dll"}

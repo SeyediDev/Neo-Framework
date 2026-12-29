@@ -1,18 +1,84 @@
 @page
 @model Fanasa.AccessManagement.Web.Pages.ArchitectureModel
-@{ ViewData["Title"] = "معماری پلتفرم"; }
+@inject Microsoft.Extensions.Configuration.IConfiguration SiteConfiguration
+@{
+    var developerOrigin = Fanasa.AccessManagement.Web.Platform.ManagedApplicationUrls.DeveloperBase(SiteConfiguration);
+    var developerRoadmap = new UriBuilder(developerOrigin) { Path = "/", Query = "workspace=studio&view=roadmap" }.Uri;
+    ViewData["Title"] = "معماری پلتفرم"; }
 <link rel="stylesheet" href="~/css/architecture.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/architecture-delivery.css" asp-append-version="true" />
-<div class="architecture" id="architecture">
+<div class="architecture" id="architecture" data-developer-roadmap="@developerRoadmap">
     <header class="arch-intro">
-        <div><p class="eyebrow">FANASA PLATFORM ATLAS</p><h2>یک تصویر روشن از پلتفرم</h2><p>سامانه‌ها چگونه به هم متصل می‌شوند، هر کدام چه مسئولیتی دارند و آینده پلتفرم به کدام سمت می‌رود.</p></div>
-        <a class="button secondary" href="#architecture-document">مطالعه سند معماری ↓</a>
+        <div>
+            <p class="eyebrow">مرکز راهبری فن‌آسا</p>
+            <h2>از ساخت محصول تا عرضهٔ قابل کنترل</h2>
+            <p>تیم‌ها محصول را در نئوکلاستر می‌سازند و تحویل می‌دهند. مرکز راهبری مالکیت، ثبت رسمی و دسترسی مصرف‌کنندگان را مدیریت می‌کند.</p>
+        </div>
+        <a class="button secondary" href="@developerRoadmap">نقشه‌راه نئوکلاستر ↗</a>
     </header>
+    <section class="arch-planes" id="product-boundaries" aria-labelledby="product-boundaries-title">
+        <div class="arch-section-title"><h3 id="product-boundaries-title">مسئولیت هر فضای کاری</h3></div>
+        <div class="arch-table-wrap">
+            <table class="arch-contract-table">
+                <thead><tr><th scope="col">فضای کاری</th><th scope="col">مسئولیت</th><th scope="col">خروجی قابل بررسی</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Platform · مرکز راهبری</th><td>ثبت رسمی، مالکیت، عضویت و سیاست مصرف</td><td>شناسهٔ محصول، عرضهٔ مجاز و دسترسی سازمان</td></tr>
+                    <tr><th scope="row">Developer · نئوکلاستر</th><td>پروژه، مخزن، محیط، ساخت، استقرار و پایش</td><td>نسخهٔ تحویل، نتیجهٔ آزمون و رسید استقرار</td></tr>
+                    <tr><th scope="row">کارخانه‌ساز و هارنس</th><td>انتخاب قطعات سازگار، ساخت بسته و اجرای فرایند عامل‌ها</td><td>پروفایل نسخه‌دار، بستهٔ استقرار و ردپای تأیید</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>مسیر پیشنهادی از دید تیم سازنده: پروژه ← ساخت و آزمون ← استقرار و ثبت شواهد ← درخواست عرضه ← اعمال مجوز مصرف. یک ورودی مشترک، پیگیری درخواست را در همان فضای کار ممکن می‌کند.</p>
+        <nav class="arch-flow" aria-label="بخش‌های معماری">
+            <a class="button secondary" href="#factory-architecture">کارخانه‌ساز</a>
+            <a class="button secondary" href="#registered-systems">سامانه‌ها</a>
+            <a class="button secondary" href="#architecture-document">جزئیات فنی</a>
+        </nav>
+    </section>
+    <section id="factory-architecture" class="arch-document" aria-labelledby="factory-architecture-title">
+        <div class="arch-section-title">
+            <h3 id="factory-architecture-title">کارخانه‌ساز و اجرای عامل‌محور</h3>
+            <span class="arch-stage">معماری هدف · سند طراحی ۲٫۰</span>
+        </div>
+        <p>کارخانه‌ساز قطعات ارزیابی‌شده را متناسب با نیاز سازمان انتخاب می‌کند، سازگاری میان کارخانه‌ها را می‌سنجد و یک بستهٔ استقرار نسخه‌دار تحویل می‌دهد. مرکز راهبری مسئول ثبت محصول و مجوز مصرف است. هر محصول داده و عملیات دامنهٔ خود را مدیریت می‌کند.</p>
+        <div class="arch-table-wrap">
+            <table class="arch-contract-table">
+                <caption>بلوغ گزارش‌شده در سند طراحی ۲٫۰</caption>
+                <thead><tr><th scope="col">کارخانه</th><th scope="col">مسئولیت</th><th scope="col">بلوغ مستند</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">نرم‌افزار</th><td>تولید قابلیت، رفع اشکال و ساخت برنامهٔ هوش مصنوعی</td><td>سطح ۳ · اعتبارسنجی‌شده</td></tr>
+                    <tr><th scope="row">زیرساخت</th><td>محیط‌ها، شبکه و ذخیره‌سازی</td><td>سطح ۱ · مشخص‌شده</td></tr>
+                    <tr><th scope="row">پلتفرم</th><td>سکوی اجرا، داده و مشاهده‌پذیری</td><td>سطح ۱ · مشخص‌شده</td></tr>
+                    <tr><th scope="row">رایانش هوش مصنوعی</th><td>ظرفیت GPU، زمان‌بندی و سلامت</td><td>سطح ۱ · مشخص‌شده</td></tr>
+                    <tr><th scope="row">سرو مدل هوش مصنوعی</th><td>چرخهٔ مدل، انتشار و ارائهٔ سرویس مدل</td><td>سطح ۲ · نمونهٔ اولیه</td></tr>
+                    <tr><th scope="row">درگاه هوش مصنوعی</th><td>مسیریابی، توزیع بار و ثبت هزینه</td><td>سطح ۱ · مشخص‌شده</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <details open>
+            <summary>از انتخاب قطعات تا بستهٔ استقرار</summary>
+            <p>پروفایل فدرال و قرارداد اتصال، نسخه‌ها و وابستگی‌ها را ثبت می‌کنند. بستهٔ تحویل می‌تواند شامل کارت عامل، پیکربندی MCP، زیرساخت به‌صورت کد و Helm باشد. کیت‌های امنیت، مشاهده‌پذیری، شبکه و مدیریت راز میان کارخانه‌ها مشترک‌اند.</p>
+            <p>بوت‌استرپ میان پایهٔ ثابت، ترکیب اولیهٔ سازگار و انتخاب پویای قطعات برای هر تیم تمایز می‌گذارد. نسخه و مرجع تصویب انتخاب‌های اولیه ثبت می‌شوند تا ساخت دوباره قابل بازتولید باشد.</p>
+        </details>
+        <details open>
+            <summary>اجرای کار عامل‌ها با BPMN و Camunda</summary>
+            <p>در طرح هارنس، BPMN مسیر اجرا، سقف تکرار، توقف و ارجاع به انسان را تعریف می‌کند. Camunda وضعیت فرایند و کار انسانی را نگه می‌دارد. مدل در محدودهٔ ابزارهای مجاز تصمیم می‌گیرد. درگاه، سیاست دسترسی و مصرف را در هر درخواست اعمال می‌کند و موتور فرایند چرخهٔ کار را هماهنگ می‌کند.</p>
+        </details>
+        <details>
+            <summary>معیار پذیرش یک مسیر واقعی</summary>
+            <p>برای یک تغییر محدود در کارخانهٔ نرم‌افزار، نسخهٔ قطعات و بسته را ثبت کنید، تأیید انسانی را در فرایند ثبت کنید و همان بسته را در محیط آزمون مستقر کنید. تداوم اجرا پس از وقفه، رد دسترسی نامجاز، ردپای حسابرسی و بازگشت نسخه را بررسی کنید.</p>
+        </details>
+    </section>
     <section class="arch-delivery-status" aria-labelledby="arch-delivery-title">
-        <div><p class="eyebrow">وضعیت تحویل · جمع‌بندی ۲۳ اکتبر ۲۰۲۶</p><h3 id="arch-delivery-title">CI/CD خودکار هنوز پذیرش نهایی نشده است</h3><p>اولویت: پنل توسعه، سپس مدیریت قراردادها با GitLab CI و NeoAgA با Jenkins. نسخه 0.2.26 پنل از فرم روی VPS منتشر و بررسی شده است؛ این شاهد، انتشار خودکار با commit را ثابت نمی‌کند.</p></div>
-        <a class="button secondary" href="https://developer.fanasa.net.local/?workspace=studio&amp;view=roadmap">نقشه‌راه و شواهد هر محصول</a>
-        <ol><li><b>G1 · پیکربندی از فرم</b><span>بخشی انجام شده؛ فعال‌سازی و رسید معتبر باید تطبیق داده شوند.</span></li><li><b>G2 · CI با commit</b><span>pipeline موفق روی develop و artifact همان commit، هنوز پذیرش نشده است.</span></li><li><b>G3 · تحویل خودکار</b><span>اعتبارسنجی، انتشار سریالی، health و rollback آزموده‌شده باقی است.</span></li><li><b>G4 · مسیر کامل کاربر</b><span>پذیرش فرم تا نتیجه روی نسخه منتشرشده، در دسکتاپ و موبایل باقی است.</span></li></ol>
-        <p class="arch-delivery-boundary">این جمع‌بندی تاریخ‌دار است، نه پایش زنده. localhost فقط محیط موقت توسعه و آزمون است؛ پذیرش عملیاتی نیازمند شواهد مستقل انتشار، دسترسی، پایداری داده و بازیابی در محیط مقصد است. وجود دامنه داخلی یا لینک ورود به‌تنهایی کافی نیست.</p>
+        <div><h3 id="arch-delivery-title">اولویت تحویل و رشد</h3><p>اول یک پروژهٔ واقعی را از commit تا توسعه، استیج، تأیید و محیط عملیاتی دنبال می‌کنیم. معیار پذیرش شامل هویت واقعی، یکسان‌بودن نسخه در ارتقا، سلامت مقصد و بازگشت نسخه است.</p></div>
+        <a class="button secondary" href="@developerRoadmap">شواهد و وضعیت تحویل ↗</a>
+        <ol>
+            <li><b>هستهٔ ابری</b><span>سازمان، پروژه، محیط و سرویس، همراه با ظرفیت و پایش.</span></li>
+            <li><b>خدمات مدیریت‌شده</b><span>داده، پشتیبان‌گیری و بازیابی، درگاه و حسابداری مصرف.</span></li>
+            <li><b>هوش مصنوعی</b><span>سهمیهٔ مدل به ازای کاربر و سرویس، سپس مسیرهای عامل‌محور.</span></li>
+            <li><b>رویداد و تعامل</b><span>محصولات داده و کمپین روی خدمات مشترک هویت، سیاست و مصرف.</span></li>
+        </ol>
+        <p class="arch-delivery-boundary">مبنای طراحی: سند کارخانه‌ساز ۲٫۰، معماری یکپارچهٔ ابر و عامل ۲٫۱، معماری بک‌اند ۴٫۰ و برنامهٔ توسعه پس از دموی ۳ دسامبر ۲۰۲۶.</p>
     </section>
     <div class="arch-toolbar"><div class="arch-views" role="group" aria-label="انتخاب نمای معماری"><button type="button" data-view="all" aria-pressed="true">اکوسیستم</button><button type="button" data-view="trust" aria-pressed="false">هویت و حاکمیت</button><button type="button" data-view="delivery" aria-pressed="false">محصول و خدمات</button><button type="button" data-view="future" aria-pressed="false">چشم‌انداز</button></div><span>هر المان را برای بررسی جزئیات انتخاب کنید</span></div>
     <section class="arch-planes" aria-labelledby="arch-planes-title">

@@ -16,6 +16,7 @@ using Fanasa.AccessManagement.Web.Platform;
 using Fanasa.AccessManagement.Web.Security;
 using Microsoft.Extensions.Configuration;
 using Fanasa.AccessManagement.Web.Governance;
+using Fanasa.AccessManagement.Web.IdentityFabric;
 
 // Local test fixture only. Production host never references this assembly.
 static class TestPreview
@@ -53,6 +54,11 @@ static class TestPreview
         var position = store.Execute(tenant, command, "demo").Positions.Single().Id;
         store.Execute(tenant, C("", "") with { Operation = "appointment.add", PositionId = position, Subject = "demo-member", From = DateTimeOffset.UtcNow.AddDays(-1) }, "demo");
         builder.Services.AddSingleton<IAccessManagement>(access); builder.Services.AddSingleton(store);
+        var sso = new SsoDirectory(new HttpClient(), builder.Configuration);
+        var identityFabric = new IgaFabricStore(database, access, store, TimeProvider.System, sso);
+        identityFabric.EnsureSeed("preview");
+        builder.Services.AddSingleton<ISsoDirectory>(sso);
+        builder.Services.AddSingleton(identityFabric);
         var accounting = new AccountingStore(data, access, database: database);
         builder.Services.AddSingleton(accounting);
         UsageAccountingPreview.Register(builder.Services, database, accounting, tenant);
@@ -92,6 +98,7 @@ static class TestPreview
             Console.WriteLine("PIP_PREVIEW_ORGANIZATION=" + previewUrl + "/Organization?tenant=" + educational.Tenant.Id + "#organization-pip");
             Console.WriteLine("PIP_PREVIEW_GOVERNANCE=" + previewUrl + "/Governance?tenant=" + educational.Tenant.Id + "#decision-workbench");
         }
+        app.MapGet("/favicon.ico", () => Microsoft.AspNetCore.Http.Results.Redirect("/fanasa-horizontal-fa.svg"));
         app.MapControllers().RequireAuthorization(); app.MapRazorPages().RequireAuthorization();
         try { await app.RunAsync(); } finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); Directory.Delete(data, true); }
     }

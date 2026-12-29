@@ -5,6 +5,7 @@ using Fanasa.AccessManagement.Web.Accounting;
 using Fanasa.AccessManagement.Web.Metering;
 using Fanasa.AccessManagement.Web.Persistence;
 using Fanasa.AccessManagement.Web.Security;
+using Fanasa.AccessManagement.Web.IdentityFabric;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -40,6 +41,10 @@ public static class FabricServices
             configuration.GetValue("Organization:MeterChanges", false) ? sp.GetRequiredService<AccountingStore>() : null,
             sp.GetRequiredService<OrganizationUsageMetering>(), sp.GetRequiredService<MeasuredUsageStore>(),
             sp.GetService<ContractPolicies.IContractPolicyGatewayCommitGuard>(), sp.GetRequiredService<TemporalAccessGate>())));
+        services.AddHttpClient("SsoDirectory", client => client.Timeout = TimeSpan.FromSeconds(20));
+        var allowMockSso = environment.IsDevelopment() && string.Equals(configuration["Sso:Mode"], "mock", StringComparison.OrdinalIgnoreCase);
+        services.AddSingleton<ISsoDirectory>(sp => new SsoDirectory(sp.GetRequiredService<IHttpClientFactory>().CreateClient("SsoDirectory"), configuration, allowMockSso));
+        services.AddSingleton<IgaFabricStore>();
         services.AddTransient<IClaimsTransformation, FabricClaimsTransformation>();
         services.AddSingleton<OrganizationCalendarStore>();
         services.AddSingleton<TemplateOrganizationStore>();
@@ -105,7 +110,7 @@ public static class FabricServices
     }
 }
 
-public sealed class FabricStartup(Platform.PlatformRegistry registry, PersistentAccessManagement access, FabricDatabase database, IConfiguration configuration, IHostEnvironment environment) : IHostedService
+public sealed class FabricStartup(Platform.PlatformRegistry registry, PersistentAccessManagement access, FabricDatabase database, IConfiguration configuration, IHostEnvironment environment, IgaFabricStore identityFabric) : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -124,6 +129,8 @@ public sealed class FabricStartup(Platform.PlatformRegistry registry, Persistent
         }
         registry.SetTenantSource(access.GetTenants);
         registry.SetMembershipSource(access.GetUsers);
+        if (configuration.GetValue("IdentityFabric:BootstrapCatalog", true)) identityFabric.EnsureCatalog("system:catalog");
+        if (configuration.GetValue("IdentityFabric:SeedDemo", false)) identityFabric.EnsureSeed("system:seed");
         return Task.CompletedTask;
     }
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

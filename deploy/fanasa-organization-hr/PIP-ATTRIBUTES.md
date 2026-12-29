@@ -54,7 +54,7 @@ Replace synthetic IDs and host/address placeholders with approved deployment val
     "OAuth": { "Profiles": [{
       "TenantId": "11111111-1111-4111-8111-111111111111",
       "Reference": "organization-hr-reader",
-      "TokenEndpoint": "https://sso.fanasa.net.local/realms/fanasa/protocol/openid-connect/token",
+      "TokenEndpoint": "https://sso.app.fanasacloud.ir/realms/fanasa/protocol/openid-connect/token",
       "ClientId": "fanasa-organization-pip-reader",
       "ClientSecretReference": "organization-hr-client-secret",
       "Scopes": ["organization.hr.attributes.read"],
@@ -64,7 +64,7 @@ Replace synthetic IDs and host/address placeholders with approved deployment val
     }] },
     "Transport": { "Bindings": [{
       "TenantId": "11111111-1111-4111-8111-111111111111",
-      "Endpoint": "https://api.fanasa.net.local/development/organization-hr/v1/tenants/11111111-1111-4111-8111-111111111111/attributes",
+      "Endpoint": "https://api.app.fanasacloud.ir/development/organization-hr/v1/tenants/11111111-1111-4111-8111-111111111111/attributes",
       "SecretReference": "organization-hr-reader",
       "AllowedPrivateAddresses": ["10.20.0.11"],
       "CaFile": "/certs/fanasa-root-ca.crt"
@@ -81,7 +81,7 @@ Register the PIP source disabled, with schema 2 and exactly the six definitions 
 
 ## Additive gateway snippet
 
-Review and merge the following locations into the existing `api.fanasa.net.local` server after provisioning the reader. This is a documentation snippet, not an automatically applied Nginx change. Keep the current chart/history/commands locations and the `organization-hr-proxy.conf` TLS/header policy.
+Review and merge the following locations into the existing `api.app.fanasacloud.ir` server after provisioning the reader. This is a documentation snippet, not an automatically applied Nginx change. Keep the current chart/history/commands locations and the `organization-hr-proxy.conf` TLS/header policy.
 
 ```nginx
 location = /_fanasa_hr_attributes_access {

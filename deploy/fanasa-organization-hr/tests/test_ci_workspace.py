@@ -36,7 +36,7 @@ class WorkspaceTests(unittest.TestCase):
         for relative, data in self.contents.items():
             self.write(self.repository, relative, data)
         self.source = {
-            "repository": "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api.git",
+            "repository": "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api.git",
             "gitBaseCommit": SHA, "dirty": False, "kind": "git-commit",
             "files": [{"path": name, "sha256": digest(data)} for name, data in sorted(self.contents.items())],
         }

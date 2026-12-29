@@ -62,7 +62,7 @@ DLL نهایی Portal برابر `40FD81778CF39C76EF21A6491CE74ECFFB9E968DD6E738
 
 ## مرز فعال‌سازی
 
-کاربر صریحاً ارسال توکن انسانی را فقط از سمت سرور به `https://api.fanasa.net.local:443/` مجاز کرد. allowlist دقیق همین origin، بدون redirect، cookie یا fallback است. توکن در browser DTO/storage وارد نمی‌شود؛ vault سمت سرور کوتاه‌عمر و logout پاک‌کننده است.
+کاربر صریحاً ارسال توکن انسانی را فقط از سمت سرور به `https://api.app.fanasacloud.ir:443/` مجاز کرد. allowlist دقیق همین origin، بدون redirect، cookie یا fallback است. توکن در browser DTO/storage وارد نمی‌شود؛ vault سمت سرور کوتاه‌عمر و logout پاک‌کننده است.
 
 `ConsumerBilling.Enabled=false` و GatewayOrigin/Audience/Scope خالی مانده‌اند. درگاه و metering واقعی فعال نشده‌اند؛ آزمون‌ها از هویت، کلید امضا و پرداخت مصنوعی استفاده کردند. اتصال مالی به Gateway واقعی، تغییر client/scope/grant، GitLab، SSH، نصب، پرداخت و انتقال پول در این نوبت انجام نشدند.
 

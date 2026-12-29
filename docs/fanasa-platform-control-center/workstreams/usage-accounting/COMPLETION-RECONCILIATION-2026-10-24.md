@@ -36,7 +36,7 @@ audience backend در کد `fanasa-access-management-web` است؛ issuer از `
 
 subject از sub معتبر توکن امضاشده، همراه sid/auth_time/exp معتبر می‌آید؛ از ایمیل، query یا header کاربر ساخته نمی‌شود. consumer همان سازمان انتخاب‌شده در فهرست عضویت مجاز Workspace است؛ backend مستقلاً فعالیت consumer، عضویت و grant منقضی‌نشده را بازبینی می‌کند. tenant مالک محصول با consumer یکی فرض نمی‌شود. credential کاتالوگ/client_credentials و `X-Subject`/`X-User-Id` جایگزین نیستند.
 
-`ConsumerBilling.Enabled=false` و GatewayOrigin/Audience/Scope خالی باقی‌اند. مقصد مجاز فقط ریشهٔ `https://api.fanasa.net.local:443/` است؛ redirect، credential fallback و انتقال توکن به مرورگر وجود ندارد. توکن انسانی کوتاه‌عمر سمت سرور می‌ماند؛ restart/expiry/logout نیازمند نشست معتبر تازه است.
+`ConsumerBilling.Enabled=false` و GatewayOrigin/Audience/Scope خالی باقی‌اند. مقصد مجاز فقط ریشهٔ `https://api.app.fanasacloud.ir:443/` است؛ redirect، credential fallback و انتقال توکن به مرورگر وجود ندارد. توکن انسانی کوتاه‌عمر سمت سرور می‌ماند؛ restart/expiry/logout نیازمند نشست معتبر تازه است.
 
 ماتریس خواندنی موجود: bearer نامعتبر پیش از controller →401؛ bearer معتبر ولی client/scope/member/grant/timing نامعتبر →403؛ expiry داخل تحمل clock-skew middleware می‌تواند در کنترل سخت‌گیرانهٔ دامنه 403 شود. تنظیمات خاموش/ناقص برای درخواست احرازشده →503؛ query/header ممنوع →400؛ خطای منبع catchشده →503 بدون دادهٔ مالی جزئی. Portal، 401 را signInRequired، 403 را forbidden و timeout/خطای منبع را unavailable می‌کند؛ این وضعیت داخل Snapshot لزوماً status HTTP خود صفحه نیست. لغو فراخواننده منتشر و پاسخ دیررس کنار گذاشته می‌شود؛ دادهٔ سازمان قبلی یا صفر ساختگی نشان داده نمی‌شود. no-store controller برای challenge middleware به‌تنهایی تضمین نیست.
 

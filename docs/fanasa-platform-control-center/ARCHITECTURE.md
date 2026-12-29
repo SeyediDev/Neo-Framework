@@ -191,11 +191,11 @@ endpoint تصمیم **side-effect-free** می‌ماند. افزایش شمار�
 
 APISIX مقصد Gateway در اسناد موجود است و برای Data Plane این معماری حفظ می‌شود. کنترلر مورد اعتماد مرکز/دپلوی، desired state نسخه‌دار را به route و تنظیم runtime تبدیل می‌کند؛ توسعه‌دهنده مستقیماً Admin API را مصرف نمی‌کند. قرارداد نشانی بیرونی مقصد:
 
-`https://api.fanasa.net.local/v1/{service}/…`
+`https://api.app.fanasacloud.ir/v1/{service}/…`
 
-Gateway داخلی برای مسیرهای نیازمند کنترل مشترک، trust و audit به کار می‌رود. `api-internal.fanasa.net.local` نام پیشنهادی موجود است و provision‌شده فرض نمی‌شود. هر اتصال داخلی مجبور به عبور از یک proxy مرکزی نیست؛ ترافیک مستقیم Service DNS هم به هویت سرویس، tenant boundary و authorization محصول نیاز دارد.
+Gateway داخلی برای مسیرهای نیازمند کنترل مشترک، trust و audit به کار می‌رود. `api-internal.app.fanasacloud.ir` نام پیشنهادی موجود است و provision‌شده فرض نمی‌شود. هر اتصال داخلی مجبور به عبور از یک proxy مرکزی نیست؛ ترافیک مستقیم Service DNS هم به هویت سرویس، tenant boundary و authorization محصول نیاز دارد.
 
-مسیر وب محصولات، `platform.fanasa.net.local`، `hub.fanasa.net.local` و issuer `https://sso.fanasa.net.local/realms/fanasa` مستقل‌اند. Gateway نشانی و callback ورود را تغییر نمی‌دهد. suffix خصوصی `.net.local` برای بستر داخلی است؛ عرضهٔ عمومی به DNS عمومی و TLS معتبر در مرحلهٔ مستقل نیاز دارد.
+مسیر وب محصولات، `platform.app.fanasacloud.ir`، `hub.app.fanasacloud.ir` و issuer `https://sso.app.fanasacloud.ir/realms/fanasa` مستقل‌اند. Gateway نشانی و callback ورود را تغییر نمی‌دهد. suffix خصوصی `.net.local` برای بستر داخلی است؛ عرضهٔ عمومی به DNS عمومی و TLS معتبر در مرحلهٔ مستقل نیاز دارد.
 
 API definition شامل method/path/version، permission، audience/scopes، owner و محیط، نوع side effect، idempotency، timeout/retry، meter و profile سهمیه است. انتشار route از allowlist همین تعریف انجام می‌شود؛ catch-all که endpoint مدیریت را عمومی کند پذیرفته نیست. cookie/CSRF در BFF موجود، جای قرارداد Bearer سرویس‌به‌سرویس را نمی‌گیرد.
 
@@ -301,6 +301,18 @@ Token Broker پس از کنترل entitlement و بودجه، اختیار مح�
 مسیر Generalist از نیاز کسب‌وکار و template به workspace، مدل دامنه، تولید کد، validation، preview، review و انتشار می‌رود. محصول تولیدشده همان tenancy، SSO، registry، API و metering مشترک را مصرف می‌کند. Skills، MCP و ابزارهای توسعه از قرارداد Neo و knowledge نسخه‌دار استفاده می‌کنند. توسعهٔ HR یا سایر verticalها یک محصول پایلوت است؛ خروجی یک prompt بدون بررسی به production وارد نمی‌شود.
 
 شرکت‌ها هم مصرف‌کننده و هم تولیدکنندهٔ قابلیت می‌شوند. رشد اکوسیستم با onboarding کم‌هزینه، قرارداد API پایدار، بازار عرضهٔ خدمات و گزارش اقتصاد محصول انجام می‌شود؛ کنترلر، broker و runtime منابع به‌تدریج بر اساس تقاضای اندازه‌گیری‌شده رشد می‌کنند.
+
+### ۱۲.۱. سرویس تصمیم‌گیری هوشمند، تصمیم ۲۰۲۶-۱۰-۲۶
+
+درخواست جدید کاربر برای مطالعهٔ عمیق Jev و آماده‌سازی محصول، UI و صفحهٔ معرفی پیش از بودجه، در [معماری سرویس تصمیم‌گیری](../../../NeoCluster/AI-DECISION-SERVICE.fa.md) و [پلن محصول و ارائه](../../../NeoCluster/fanasa-platform-workstreams/ai-decision-service/PRODUCT-PLAN.fa.md) ثبت شد. این قابلیت، اجرای قالب‌های تصمیم typed با backend مجاز و نسخهٔ مشخص، اتصال سروری provider و مصرف تحت کنترل سازمان است. کش پاسخ از دامنه حذف شده است؛ فاین‌تیونینگ یا آموزش مدل با خروجی Jev مبنای این طرح نیست.
+
+کاربر با هویت فن‌آسا و اعتبار سازمان، زیر سقف هم‌زمان تیم و شخص مصرف می‌کند؛ به حساب شخصی Jev، کلید provider یا شناخت پروتکل اختصاصی نیاز ندارد. پیش‌فرض، یک حساب پرداخت‌کنندهٔ سازمان و allocationهای تیم/فرد است؛ یک درخواست سه بار charge نمی‌شود. عضویت و context تیم از مرکز می‌آیند؛ تیم با واحد چارت یکی فرض نمی‌شود. ثبت محصول، audience، client، مجوز، Accounting و تعرفه همچنان مرکزی‌اند. توسعهٔ reservation عمومی provider کند، سقف سلسله‌مراتبی و wire معتبر مصرف AI وابستگی صریح MVP است؛ مصرف idempotent فعلی `organization.change` پذیرش این قابلیت‌ها نیست.
+
+renderer قطعی JSON فقط در UI، نتیجهٔ Choice/Score/Noul را با عنوان معیارها، مقیاس، عدم قطعیت و منشأ مدل خوانا می‌کند؛ پاسخ typed API را تغییر نمی‌دهد و دلیل یا confidence تولیدی تازه اختراع نمی‌کند. اعتبار داخلی فن‌آسا از اعتبار غیرقابل‌انتقال provider جداست. اجرا و هزینهٔ نامعلوم پس از dispatch با journal و reconciliation تعیین تکلیف می‌شوند؛ حذف کش، idempotency اجرا و اثر مالی را حذف نمی‌کند.
+
+سه پروفایل از هم تفکیک می‌شوند: کنترل‌پلین داخلی با inference ابری Jev؛ اجرای تماماً داخلی با backend مستقل و مجاز که باید ارزیابی شود؛ و خود Jev خصوصی/on-prem که هنوز تأیید نشده است. قرارداد فعلی TypeSafe محدودیت عرضهٔ مستقل و تقلید/آموزش با خروجی دارد؛ حقوق مدل عرضهٔ هدف پیش از تعهد تجاری تعیین تکلیف می‌شوند. صفحهٔ معرفی هیچ ادعای آماده‌بودن این پروفایل‌ها ندارد.
+
+مرحلهٔ جاری صرفاً طراحی و بستهٔ بودجه است؛ prototype کلیک‌پذیر با دادهٔ نمایشی، سپس تصمیم بودجه، MVP متصل و پایلوت مراحل بعدی‌اند. هیچ API، UI، حساب provider، تغییر اعتبار یا ثبت زندهٔ محصول با این الحاق ایجاد نشده است. این مسیر، اجرای CI/CD محصولات موجود را متوقف یا پذیرش قبلی منابع/Token Broker را ارتقا نمی‌دهد.
 
 ## ۱۳. ماندگاری، عملیات و رشد ظرفیت
 

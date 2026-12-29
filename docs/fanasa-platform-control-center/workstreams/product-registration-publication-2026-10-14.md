@@ -6,7 +6,7 @@
 
 - نسخه: `hr-development-597dab599177-b841fabc1c3c`
 - commit فعال و HEAD مشاهده‌شده: `597dab599177f98f7d260d00c72adb736614ad42`
-- [Pipeline 10](https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api/-/pipelines/10)، [job 22](https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api/-/jobs/22)، runner 1؛ موفق.
+- [Pipeline 10](https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api/-/pipelines/10)، [job 22](https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api/-/jobs/22)، runner 1؛ موفق.
 - زمان پذیرش مستقل: `2026-10-14T12:26:35.221519+00:00`.
 - fingerprint منبع: `b841fabc1c3c1b884763cd2e008c72b7e3c62f84c1ddbec21e38a0dc86ec3a37`.
 - SHA256 آرشیو فعال: `84ed0d08dde9e1e80ba474f622106eea10ff1224fa35f4347137efdb235714be`.
@@ -38,7 +38,7 @@ commit اولیهٔ این ویژگی `1e4e86cb29ffca2a964f9a76b7128ae21b5b550b`
 
 ثبت محصول create-only، preview ده‌دقیقه‌ای وابسته به actor/فیلدها، CSRF، نقش `platform.admin` و ذخیرهٔ اتمیک محصول/audit با آزمون‌ها پوشش داده شده‌اند. تست بازگشایی Registry، restart کامل فرآیند با محصول تازه نیست.
 
-ورود انسانی واقعی، ثبت «گیت‌لب فن آسا» و کشف آن در Portal در این پذیرش انجام نشده‌اند. ثبت metadata به‌تنهایی انتشار عمومی، نمایش در Portal یا مجوز دسترسی ایجاد نمی‌کند. دادهٔ موردنظر برای ثبت انسانی: key/audience برابر `fanasa-gitlab`، مرکز `fanasa.rayan`، owner برابر `platform`، URL برابر `https://gitlab.fanasa.net.local/` و attribute برابر `entrypoint.kanban.url` با مقدار `https://gitlab.fanasa.net.local/fanasa/neo-framework/-/boards/1`. tenant باید از انتخاب‌گر واقعی موجود انتخاب شود.
+ورود انسانی واقعی، ثبت «گیت‌لب فن آسا» و کشف آن در Portal در این پذیرش انجام نشده‌اند. ثبت metadata به‌تنهایی انتشار عمومی، نمایش در Portal یا مجوز دسترسی ایجاد نمی‌کند. دادهٔ موردنظر برای ثبت انسانی: key/audience برابر `fanasa-gitlab`، مرکز `fanasa.rayan`، owner برابر `platform`، URL برابر `https://gitlab.app.fanasacloud.ir/` و attribute برابر `entrypoint.kanban.url` با مقدار `https://gitlab.app.fanasacloud.ir/fanasa/neo-framework/-/boards/1`. tenant باید از انتخاب‌گر واقعی موجود انتخاب شود.
 
 ۳۶ بررسی محلی و ۱۰ آزمون helper نیز قبلاً موفق بودند. build محلی نخست با NU1900 متوقف شد؛ retry محلی از cache و `NuGetAudit=false` استفاده کرد. سیاست audit سورس/CI تغییر نکرد و پذیرش محلی، موفقیت audit امنیتی را اثبات نمی‌کند.
 

@@ -11,8 +11,8 @@ import pathlib
 import shutil
 import subprocess
 
-OLD = "access.fanasa.net.local"
-NEW = "platform.fanasa.net.local"
+OLD = "access.app.fanasacloud.ir"
+NEW = "platform.app.fanasacloud.ir"
 CONTAINER = "neo-identity-keycloak-1"
 
 

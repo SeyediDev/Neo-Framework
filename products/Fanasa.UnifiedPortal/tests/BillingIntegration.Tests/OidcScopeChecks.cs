@@ -22,7 +22,7 @@ internal static class OidcScopeChecks
         await CheckAsync("missing scope", expectedFinancialScope: false, ("ConsumerBilling:Scope", ""));
         await CheckAsync("multiple scopes", expectedFinancialScope: false, ("ConsumerBilling:Scope", Scope + " other"));
         await CheckAsync("unsafe Gateway", expectedFinancialScope: false, ("ConsumerBilling:GatewayOrigin", "https://foreign.example.invalid/"));
-        await CheckAsync("direct PCC origin", expectedFinancialScope: false, ("PlatformControlCenter:BaseUrl", "https://api.fanasa.net.local/"));
+        await CheckAsync("direct PCC origin", expectedFinancialScope: false, ("PlatformControlCenter:BaseUrl", "https://api.app.fanasacloud.ir/"));
         Console.WriteLine("PASS OIDC authorization scope: 6 focused cases, no network or issued token");
     }
 
@@ -31,7 +31,7 @@ internal static class OidcScopeChecks
         var values = new Dictionary<string, string?>
         {
             ["ConsumerBilling:Enabled"] = "true",
-            ["ConsumerBilling:GatewayOrigin"] = "https://api.fanasa.net.local/",
+            ["ConsumerBilling:GatewayOrigin"] = "https://api.app.fanasacloud.ir/",
             ["ConsumerBilling:Audience"] = "synthetic-backend",
             ["ConsumerBilling:Scope"] = Scope,
             ["Authentication:ClientId"] = "synthetic-portal",

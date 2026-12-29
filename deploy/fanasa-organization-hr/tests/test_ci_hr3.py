@@ -19,7 +19,7 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 REAL_RUN = subprocess.run
 SHA = "a" * 40
-SOURCE = {"repository": "https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api.git",
+SOURCE = {"repository": "https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api.git",
           "gitBaseCommit": SHA, "dirty": False, "kind": "git-commit", "files": [], "snapshotSha256": "b" * 64}
 ACTIVE_PACKAGE = ROOT / MODULE.HR3_PACKAGE
 SEALED_VERIFIER = (ACTIVE_PACKAGE / "verify-package.py").read_bytes()

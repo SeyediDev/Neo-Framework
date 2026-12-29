@@ -13,7 +13,7 @@
 نام scope و کلید پیشنهادی محصول با پیش‌نویس
 `FINANCIAL-ACTIVATION-DRAFT.json` در همان پوشه هماهنگ‌اند؛ این هماهنگی به معنی
 تصویب یا ایجاد آن‌ها نیست. کلید پیشنهادی محصول `fanasa-unified-portal` و آدرس
-مشاهده‌شدهٔ آن `https://hub.fanasa.net.local/` است. شناسهٔ واقعی محصول، مالک،
+مشاهده‌شدهٔ آن `https://hub.app.fanasacloud.ir/` است. شناسهٔ واقعی محصول، مالک،
 مرکز رسمی و سازمان مصرف‌کننده در این بسته عمداً خالی مانده‌اند.
 کلاینت موجود `fanasa-unified-portal-web` فعال و public با Standard Flow و بدون
 Service Account است. انتخاب سازمان مصرف‌کننده هنوز ورودی مصوب ندارد؛ از وجود
@@ -38,7 +38,7 @@ offline_access نیست. این بسته grant سازمانی را داخل JWT 
 
 | claim | منبع / شرط |
 | --- | --- |
-| `iss` | issuer فعلی `https://sso.fanasa.net.local/realms/fanasa`، بدون تغییر |
+| `iss` | issuer فعلی `https://sso.app.fanasacloud.ir/realms/fanasa`، بدون تغییر |
 | `aud` | شامل `fanasa-access-management-web` مطابق `PlatformBearer` موجود |
 | `azp` | دقیقاً `fanasa-unified-portal-web`، از صادرکننده، نه mapper دست‌ساز |
 | `scope` | شامل نام کامل `consumer.financial.read` به‌صورت عضو مستقل |

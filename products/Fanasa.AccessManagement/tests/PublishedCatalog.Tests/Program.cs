@@ -43,7 +43,7 @@ builder.Logging.ClearProviders();
 builder.Configuration["Platform:RegistryPath"] = Path.Combine(directory, "registry.db");
 builder.Configuration["Platform:ServiceCatalog:ClientId"] = "fanasa-unified-portal-service";
 builder.Configuration["Platform:ServiceCatalog:ClientProductKey"] = "synthetic-portal";
-builder.Configuration["Platform:ServiceCatalog:OfficialLinkHosts:0"] = "platform.fanasa.net.local";
+builder.Configuration["Platform:ServiceCatalog:OfficialLinkHosts:0"] = "platform.app.fanasacloud.ir";
 var registry = new PlatformRegistry(builder.Configuration);
 var db = new FabricDatabase(Path.Combine(directory, "fabric.db"));
 var access = new PersistentAccessManagement(db, new InMemoryAccessManagement(registry));
@@ -51,9 +51,9 @@ registry.SetTenantSource(access.GetTenants);
 registry.SetMembershipSource(access.GetUsers);
 var tenant = registry.Tenants().Single().Id;
 var portal = registry.Create(new(Guid.Empty, "synthetic-portal", "Synthetic Portal", "portal",
-    "fanasa.rayan", "https://portal.fanasa.net.local/", null, tenant, "platform"), "synthetic-admin");
+    "fanasa.rayan", "https://portal.app.fanasacloud.ir/", null, tenant, "platform"), "synthetic-admin");
 var product = registry.Create(new(Guid.Empty, "synthetic-product", "Synthetic Product", "sample",
-    "fanasa.rayan", "https://sample.fanasa.net.local/", "private-repository", tenant, "private-owner",
+    "fanasa.rayan", "https://sample.app.fanasacloud.ir/", "private-repository", tenant, "private-owner",
     new() { ["catalog.published"] = "true", ["private.credential"] = "private-test-value" }), "synthetic-admin");
 var registration = access.RegisterClient(portal.Id, new RegisterClientRequest("fanasa-unified-portal-service",
     "Synthetic reader", "service", [], [PublishedServiceCatalog.ReadScope]));
@@ -145,9 +145,9 @@ try
     db.Transaction(() => { db.Put("client", registration.Id.ToString(), registration); return true; });
     foreach (var bad in new[]
     {
-        "javascript:alert(1)", "http://platform.fanasa.net.local/service", "https://public.example/service",
-        "https://user:secret@platform.fanasa.net.local/service", "https://platform.fanasa.net.local:8443/service",
-        "https://platform.fanasa.net.local.evil.example/service", "https://platform.fanasa.net.local/service#fragment"
+        "javascript:alert(1)", "http://platform.app.fanasacloud.ir/service", "https://public.example/service",
+        "https://user:secret@platform.app.fanasacloud.ir/service", "https://platform.app.fanasacloud.ir:8443/service",
+        "https://platform.app.fanasacloud.ir.evil.example/service", "https://platform.app.fanasacloud.ir/service#fragment"
     })
         Check((await Save(admin, command with { DetailsUrl = bad })).StatusCode == HttpStatusCode.BadRequest, "unsafe link denied: " + bad);
     Check((await Save(admin, command with { Description = "" })).StatusCode == HttpStatusCode.BadRequest, "empty public description denied");
@@ -178,8 +178,8 @@ try
         Check(new PublishedServiceCatalog(registry, restarted, builder.Configuration, TimeProvider.System).Catalog().Single().ProductId == product.Id, "publication survives database reopen");
     var withLinks = command with
     {
-        ExpectedRevision = 1, DetailsUrl = "https://platform.fanasa.net.local/services/synthetic-product",
-        RequestAccessUrl = "https://platform.fanasa.net.local/requests/synthetic-product"
+        ExpectedRevision = 1, DetailsUrl = "https://platform.app.fanasacloud.ir/services/synthetic-product",
+        RequestAccessUrl = "https://platform.app.fanasacloud.ir/requests/synthetic-product"
     };
     Check((await Save(admin, withLinks)).StatusCode == HttpStatusCode.OK, "explicit approved host links accepted");
     using (var connection = new SqliteConnection("Data Source=" + Path.Combine(directory, "fabric.db")))
@@ -197,7 +197,7 @@ try
     Check(await CatalogLength() == 0, "withdrawn publication disappears immediately");
     Check(catalog.Read(product.Id) is { Revision: 3, Published: false }, "withdrawal remains durable administrator evidence");
     Check(db.Outbox().Count(x => x.Kind == PublishedServiceCatalog.AuditKind) == 3, "publication changes and withdrawal have atomic audit");
-    Check((await Save(admin, command with { ExpectedRevision = 3, DetailsUrl = "https://platform.fanasa.net.local/service" })).StatusCode == HttpStatusCode.OK,
+    Check((await Save(admin, command with { ExpectedRevision = 3, DetailsUrl = "https://platform.app.fanasacloud.ir/service" })).StatusCode == HttpStatusCode.OK,
         "publish lifecycle fixture with an approved official link");
     var publicationOwner = access.GetTenants().Single(x => x.Id == tenant);
     db.Transaction(() => { db.Put("tenant", tenant.ToString(), publicationOwner with { IsActive = false }); return true; });
@@ -208,7 +208,7 @@ try
         "withdrawal preserves identity and clears public links");
     db.Transaction(() => { db.Put("tenant", tenant.ToString(), publicationOwner); return true; });
     Check(await CatalogLength() == 0, "withdrawn inactive-owner publication stays hidden after owner restoration");
-    Check((await Save(admin, command with { ExpectedRevision = 5, DetailsUrl = "https://platform.fanasa.net.local/service" })).StatusCode == HttpStatusCode.OK,
+    Check((await Save(admin, command with { ExpectedRevision = 5, DetailsUrl = "https://platform.app.fanasacloud.ir/service" })).StatusCode == HttpStatusCode.OK,
         "republish lifecycle fixture before official host retirement");
     builder.Configuration["Platform:ServiceCatalog:OfficialLinkHosts:0"] = null;
     Check((await reader.GetAsync("/api/platform/published-services")).StatusCode == HttpStatusCode.ServiceUnavailable,

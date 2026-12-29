@@ -16,7 +16,7 @@ credential در درخواست کاربر به‌طور مشخص مجاز نشد
 تا روشن‌شدن مجوز فقط parser، renderer و آزمون‌های آفلاین ادامه یافتند.
 
 سپس کاربر در ۲۰۲۶/۱۰/۲۴ برای انتقال توکن نشست SSO فقط از سرور به
-`https://api.fanasa.net.local` در کپی ایزوله، بدون فعال‌سازی زنده، پاسخ صریح
+`https://api.app.fanasacloud.ir` در کپی ایزوله، بدون فعال‌سازی زنده، پاسخ صریح
 «بله، فقط همین Gateway» داد. پس از این پاسخ، patch دوباره با مقصد ثابت ارائه،
 تأیید و اعمال شد. این پاسخ مجوز انتشار یا تغییر دسترسی زنده نیست.
 
@@ -24,7 +24,7 @@ credential در درخواست کاربر به‌طور مشخص مجاز نشد
 
 - `ConsumerBillingOptions`: feature باید صریحاً روشن و issuer/audience/scope
   مصوب فراهم باشد. هم هنگام خواندن config و هم در IsConfigured، تنها
-  `https://api.fanasa.net.local:443/` بدون userinfo/path/query/fragment پذیرفته
+  `https://api.app.fanasacloud.ir:443/` بدون userinfo/path/query/fragment پذیرفته
   می‌شود. credential یا origin کاتالوگ fallback نیست.
 - `ConsumerBillingOidc`: access token برگشتی همان OIDC callback معتبر، با امضا،
   issuer، audience، client، scope، exp/auth_time، sub و sid تطبیق دارد.

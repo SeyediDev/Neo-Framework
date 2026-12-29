@@ -107,7 +107,7 @@
             "platformcontrolcenter:discoverypath": "",
             "platformcontrolcenter:discoveryscope": "platform.catalog",
             "platformcontrolcenter:baseurl": "http://127.0.0.1:5191",
-            "platformcontrolcenter:authority": "https://sso.fanasa.net.local/realms/fanasa",
+            "platformcontrolcenter:authority": "https://sso.app.fanasacloud.ir/realms/fanasa",
             "platformcontrolcenter:clientid": "fanasa-unified-portal-service"
           }
         }

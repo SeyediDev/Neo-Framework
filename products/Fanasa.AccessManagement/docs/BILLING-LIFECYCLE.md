@@ -63,7 +63,7 @@ CSRF در X-CSRF-TOKEN ارسال می‌شود. PlatformAdmin به‌تنهای
 
 Accounting مانده/بدهی، تعرفه، سند ثابت و دفتر را نشان می‌دهد؛ Billing به همان صفحه هدایت می‌شود. مبلغ و revision پیش از JSON.parse به رشتهٔ دقیق محافظت می‌شوند؛ تفریق مبلغ با BigInt انجام می‌شود. نتیجهٔ ثبت نامشخص، key و بدنهٔ همان دستور را در sessionStorage با scope مشتق از نشست/سازمان نگه می‌دارد. بارگذاری مجدد، دستور تازه نمی‌سازد؛ همان دستور قابل پیگیری است.
 
-Portal برای خواندن مالی فقط https://api.fanasa.net.local روی 443 را می‌پذیرد؛ دسترسی مستقیم به PCC یا fallback کاتالوگ ندارد. ConsumerBilling.Enabled پیش‌فرض false است. Audience و Scope باید از قبل برای client انسانی مصوب باشند؛ این بسته scope/grant/client تازه ایجاد نمی‌کند.
+Portal برای خواندن مالی فقط https://api.app.fanasacloud.ir روی 443 را می‌پذیرد؛ دسترسی مستقیم به PCC یا fallback کاتالوگ ندارد. ConsumerBilling.Enabled پیش‌فرض false است. Audience و Scope باید از قبل برای client انسانی مصوب باشند؛ این بسته scope/grant/client تازه ایجاد نمی‌کند.
 
 Access token معتبر OIDC حداکثر پنج دقیقه و تا expiry خودش، فقط در حافظهٔ سرور می‌ماند. در ticket محافظت‌شده فقط handle تصادفی است؛ SaveTokens=false، refresh token و browser storage توکن وجود ندارند. sub/sid/issuer/audience/client/scope/timing و امضا بررسی می‌شوند؛ logout handle را پاک می‌کند. restart یا expiry، گزارش را اتصال‌نیافته می‌کند و ورود مجدد می‌خواهد.
 

@@ -6,10 +6,10 @@ shutdown_timeout = 15
 
 [[runners]]
   name = "fanasa-organization-hr-development"
-  url = "https://gitlab.fanasa.net.local"
+  url = "https://gitlab.app.fanasacloud.ir"
   token = "REPLACE_WITH_PROJECT_RUNNER_AUTHENTICATION_TOKEN"
   executor = "docker"
-  tls-ca-file = "/etc/gitlab-runner/certs/gitlab.fanasa.net.local.crt"
+  tls-ca-file = "/etc/gitlab-runner/certs/gitlab.app.fanasacloud.ir.crt"
   limit = 1
   request_concurrency = 1
   output_limit = 16384
@@ -30,4 +30,4 @@ shutdown_timeout = 15
     cap_drop = ["ALL"]
     security_opt = ["no-new-privileges:true"]
     shm_size = 67108864
-    extra_hosts = ["gitlab.fanasa.net.local:host-gateway"]
+    extra_hosts = ["gitlab.app.fanasacloud.ir:host-gateway"]

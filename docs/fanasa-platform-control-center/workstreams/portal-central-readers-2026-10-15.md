@@ -10,7 +10,7 @@
 
 نسخهٔ مشاهده‌شده: `hr-development-597dab599177-b841fabc1c3c`.
 
-| مسیر روی `https://platform.fanasa.net.local` | نتیجهٔ درخواست بدون توکن |
+| مسیر روی `https://platform.app.fanasacloud.ir` | نتیجهٔ درخواست بدون توکن |
 | --- | --- |
 | `/health/live` | `200` |
 | `/api/platform/products` | `401` |

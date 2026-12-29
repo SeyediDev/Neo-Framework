@@ -5,7 +5,7 @@
 | مورد | شاهد تأییدشده |
 | --- | --- |
 | مبدأ | پروژهٔ داخلی GitLab شمارهٔ ۲، شاخهٔ محافظت‌شدهٔ `develop` |
-| CI | [pipeline 20](https://gitlab.fanasa.net.local/javadsayedi/organization-hr-api/-/pipelines/20)، همهٔ jobها موفق؛ job بسته‌بندی `37` |
+| CI | [pipeline 20](https://gitlab.app.fanasacloud.ir/javadsayedi/organization-hr-api/-/pipelines/20)، همهٔ jobها موفق؛ job بسته‌بندی `37` |
 | commit | `958e9abd658beda09d77a03d74aa3fc2574efb52` |
 | inventory | ۵۴۶ فایل؛ SHA-256 برابر `55f9cb82f454039287fcca7005ce77fe2fdb45f81c4c515622f6d00a23a103c3` |
 | release | `hr-development-958e9abd658b-55f9cb82f454` |

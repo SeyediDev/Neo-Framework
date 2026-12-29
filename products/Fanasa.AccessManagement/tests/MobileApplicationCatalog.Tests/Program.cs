@@ -75,7 +75,7 @@ await using (var f = await Fixture.Start())
         new(MobileCatalogAuthorization.AndroidClientId, "Service", "service", [MobileCatalogAuthorization.AndroidRedirectUri], [MobileCatalogAuthorization.ReadScope]),
         new(MobileCatalogAuthorization.AndroidClientId, "No Scope", "public", [MobileCatalogAuthorization.AndroidRedirectUri], []),
         new(MobileCatalogAuthorization.AndroidClientId, "Other Callback", "public", ["other:/callback"], [MobileCatalogAuthorization.ReadScope]),
-        new(MobileCatalogAuthorization.AndroidClientId, "Several Callbacks", "public", [MobileCatalogAuthorization.AndroidRedirectUri, "https://synthetic.fanasa.net.local/callback"], [MobileCatalogAuthorization.ReadScope])
+        new(MobileCatalogAuthorization.AndroidClientId, "Several Callbacks", "public", [MobileCatalogAuthorization.AndroidRedirectUri, "https://synthetic.app.fanasacloud.ir/callback"], [MobileCatalogAuthorization.ReadScope])
     })
     {
         var before = f.Snapshot();
@@ -85,8 +85,8 @@ await using (var f = await Fixture.Start())
         Check(rejected && f.Snapshot() == before, "native callback exception stays limited to exact approved public registration");
     }
     var httpsRegistration = f.Access.RegisterClient(f.Saas.Id,
-        new("synthetic-https-client", "Existing HTTPS Client", "service", ["https://synthetic.fanasa.net.local/callback"], []));
-    Check(httpsRegistration.RedirectUris.SequenceEqual(["https://synthetic.fanasa.net.local/callback"]), "ordinary HTTPS client registration remains accepted");
+        new("synthetic-https-client", "Existing HTTPS Client", "service", ["https://synthetic.app.fanasacloud.ir/callback"], []));
+    Check(httpsRegistration.RedirectUris.SequenceEqual(["https://synthetic.app.fanasacloud.ir/callback"]), "ordinary HTTPS client registration remains accepted");
     await Expect(f, tenants, HttpStatusCode.Unauthorized, "anonymous reader");
     await Expect(f, apps, HttpStatusCode.Unauthorized, "invalid signature", f.Token(badSignature: true));
     await Expect(f, apps, HttpStatusCode.Unauthorized, "wrong API audience", f.Token(audience: "fanasa-mobile-android"));
@@ -111,6 +111,20 @@ await using (var f = await Fixture.Start())
         Check(json.RootElement.GetArrayLength() == 1 && json.RootElement[0].GetProperty("id").GetGuid() == f.Consumer,
             "only own active consumer tenant");
     await Keys(f, [f.Saas.Key, f.Dedicated.Key, f.Linked.Key], "self applications");
+    foreach (var publicUrl in new[] { "https://sample.app.fanasacloud.ir/board", "https://app.fanasacloud.ir/" })
+    {
+        f.ChangeProduct(f.Saas, value => value["url"] = publicUrl);
+        var publicApps = await Expect(f, apps, HttpStatusCode.OK, "approved public launch URL", f.Token());
+        using var publicJson = JsonDocument.Parse(publicApps);
+        Check(publicJson.RootElement.EnumerateArray().Single(x => x.GetProperty("key").GetString() == f.Saas.Key)
+            .GetProperty("url").GetString() == publicUrl, "catalog preserves approved public launch URL");
+    }
+    foreach (var unsafeUrl in new[] { "https://sample.app.fanasacloud.ir.evil.test/", "https://nested.sample.app.fanasacloud.ir/", "https://fanasacloud.ir/" })
+    {
+        f.ChangeProduct(f.Saas, value => value["url"] = unsafeUrl);
+        await Expect(f, apps, HttpStatusCode.ServiceUnavailable, "foreign or nested public launch URL fails closed", f.Token());
+    }
+    f.ChangeProduct(f.Saas, value => value["url"] = f.Saas.Url);
     await Keys(f, [], "second user's token cannot see first user's apps", f.Token(subject: Fixture.UnentitledSubject));
     var appBody = await Expect(f, apps, HttpStatusCode.OK, "redacted app transport", f.Token());
     using (var json = JsonDocument.Parse(appBody))
@@ -355,7 +369,7 @@ sealed class Fixture : IAsyncDisposable
     private PlatformProduct Product(string key, Guid owner, string mode = "saas", bool published = true, string repository = "PRIVATE-repository")
     {
         var product = Registry.Create(new(Guid.NewGuid(), key, "Synthetic " + key, "synthetic." + key, "fanasa.rayan",
-            "https://synthetic.fanasa.net.local/" + key, repository, owner, "PRIVATE-owner",
+            "https://synthetic.app.fanasacloud.ir/" + key, repository, owner, "PRIVATE-owner",
             new() { ["private.credential"] = "PRIVATE-attribute" }), "synthetic-fixture");
         ChangeProduct(product, value => { value["publishAsApplication"] = published; value["tenancyMode"] = mode; value["origin"] = "managed"; });
         return product;

@@ -30,7 +30,7 @@ class ProposalTests(unittest.TestCase):
             lambda p: p["accessTokenContract"].update(audContains="fanasa-api"),
             lambda p: p["accessTokenContract"].update(iss="https://other.example/realms/fanasa"),
             lambda p: p["portalEnvironmentProposal"].update(ConsumerBilling__Audience="fanasa-api"),
-            lambda p: p["portalEnvironmentProposal"].update(ConsumerBilling__GatewayOrigin="https://platform.fanasa.net.local/"),
+            lambda p: p["portalEnvironmentProposal"].update(ConsumerBilling__GatewayOrigin="https://platform.app.fanasacloud.ir/"),
             lambda p: p["pccEnvironmentProposal"].update(ConsumerUsageReport__PortalClientId="service-client"),
             lambda p: p["centralRegistrationProposal"].update(actualProductId="invented-id"),
             lambda p: p["centralRegistrationProposal"].update(selectedConsumerTenantId="inferred-tenant"),
