@@ -17,6 +17,7 @@ using Fanasa.AccessManagement.Web.Security;
 using Microsoft.Extensions.Configuration;
 using Fanasa.AccessManagement.Web.Governance;
 using Fanasa.AccessManagement.Web.IdentityFabric;
+using Fanasa.AccessManagement.Web.Rbac;
 
 // Local test fixture only. Production host never references this assembly.
 static class TestPreview
@@ -59,6 +60,7 @@ static class TestPreview
         identityFabric.EnsureSeed("preview");
         builder.Services.AddSingleton<ISsoDirectory>(sso);
         builder.Services.AddSingleton(identityFabric);
+        builder.Services.AddSingleton<RbacStudioStore>();
         var accounting = new AccountingStore(data, access, database: database);
         builder.Services.AddSingleton(accounting);
         UsageAccountingPreview.Register(builder.Services, database, accounting, tenant);

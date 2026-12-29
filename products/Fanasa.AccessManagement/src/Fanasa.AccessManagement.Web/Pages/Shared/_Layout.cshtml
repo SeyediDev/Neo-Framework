@@ -3,7 +3,7 @@
     var admin = User.HasClaim("permission", "platform.admin");
     var navigation = new[]
     {
-        (Title: "فابریک هویت (IGA)", Links: new[] { (Page: "/Identity", Label: "کارگاه یکپارچهٔ هویت و دسترسی", Admin: false) }),
+        (Title: "فابریک هویت (IGA)", Links: new[] { (Page: "/Identity", Label: "کارگاه یکپارچهٔ هویت و دسترسی", Admin: false), (Page: "/Rbac", Label: "استودیوی RBAC سازمان و محصولات", Admin: false) }),
         (Title: "سازمان و حاکمیت", Links: new[] { (Page: "/Organization", Label: "استودیو چارت سازمانی", Admin: false), (Page: "/Governance", Label: "سیاست و گردش هویت", Admin: false), (Page: "/Audit", Label: "گزارش رویدادها", Admin: false) }),
         (Title: "سامانه‌ها و SSO", Links: new[] { (Page: "/Products", Label: "کاتالوگ محصولات و SSO", Admin: false), (Page: "/Platform", Label: "ثبت سامانه و دسترسی توسعه", Admin: false), (Page: "/Centers", Label: "۱۴ مرکز قابلیت", Admin: false) }),
         (Title: "مالی و اشتراک", Links: new[] { (Page: "/Tenancy", Label: "عضویت و اشتراک SaaS", Admin: false), (Page: "/Billing", Label: "مصرف و پرداخت", Admin: false), (Page: "/Accounting", Label: "اکانتینگ و صورتحساب", Admin: false) }),

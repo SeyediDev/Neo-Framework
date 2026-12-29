@@ -6,6 +6,7 @@ using Fanasa.AccessManagement.Web.Metering;
 using Fanasa.AccessManagement.Web.Persistence;
 using Fanasa.AccessManagement.Web.Security;
 using Fanasa.AccessManagement.Web.IdentityFabric;
+using Fanasa.AccessManagement.Web.Rbac;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -45,6 +46,7 @@ public static class FabricServices
         var allowMockSso = environment.IsDevelopment() && string.Equals(configuration["Sso:Mode"], "mock", StringComparison.OrdinalIgnoreCase);
         services.AddSingleton<ISsoDirectory>(sp => new SsoDirectory(sp.GetRequiredService<IHttpClientFactory>().CreateClient("SsoDirectory"), configuration, allowMockSso));
         services.AddSingleton<IgaFabricStore>();
+        services.AddSingleton<RbacStudioStore>();
         services.AddTransient<IClaimsTransformation, FabricClaimsTransformation>();
         services.AddSingleton<OrganizationCalendarStore>();
         services.AddSingleton<TemplateOrganizationStore>();

@@ -120,6 +120,7 @@ try
     }
     FabricStartupTests.Run(directory, Check);
     IdentityFabricTests.Run(directory, Check);
+    RbacStudioTests.Run(directory, Check);
     RecoveryTests.Run(directory, Check);
     AuditTests.Run(directory, Check);
     ComparisonTests.Run(directory, Check);

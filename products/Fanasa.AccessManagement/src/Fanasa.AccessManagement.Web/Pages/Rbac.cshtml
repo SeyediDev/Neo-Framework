@@ -1,0 +1,80 @@
+@page
+@model Fanasa.AccessManagement.Web.Pages.RbacModel
+@{
+    ViewData["Title"] = "استودیوی RBAC سازمان و محصولات";
+}
+<link rel="stylesheet" href="~/css/rbac.css" asp-append-version="true" />
+
+<div id="rbac-app" class="rbac" data-tab="@Model.InitialTab" data-tenant="@Model.InitialTenant" data-can-manage="@Model.CanManage.ToString().ToLowerInvariant()" data-api="/api/rbac">
+    @Html.AntiForgeryToken()
+    <header class="rbac-intro">
+        <div class="rbac-intro__copy">
+            <span class="rbac-eyebrow">RBAC STUDIO · TENANT / PRODUCT</span>
+            <h2>تعریف دسترسی، از سازمان تا محصول و مجوز</h2>
+            <p>سازمان را انتخاب کنید، محصولهای در دسترس آن را فعال کنید، نقشهای استاندارد یا سفارشی همان محصول را بسازید، به اعضا تخصیص دهید و نتیجهٔ مؤثر را پیش از اعمال شبیهسازی کنید. هر تغییر با دلیل و ممیزی ثبت میشود.</p>
+            <div class="rbac-intro__actions">
+                <label class="rbac-tenant-picker">
+                    <span>سازمان</span>
+                    <select id="rbac-tenant" aria-label="انتخاب سازمان"></select>
+                </label>
+                <a class="rbac-btn rbac-btn--ghost" asp-page="/Identity">کارگاه فابریک هویت</a>
+            </div>
+        </div>
+        <div class="rbac-intro__mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+    </header>
+
+    @if (!Model.CanManage)
+    {
+        <section class="rbac-state rbac-state--denied" role="alert">
+            <h3>دسترسی به استودیوی RBAC را ندارید</h3>
+            <p>مشاهده و تعریف نقشها نیازمند نقش مؤثر IGA یا مجوز مدیریت سازمان (<code dir="ltr">tenancy.manage</code> / <code dir="ltr">organization.write</code>) است. نمایش این صفحه بهتنهایی هیچ دسترسی ایجاد نمیکند.</p>
+        </section>
+    }
+    else
+    {
+        <section id="rbac-stats" class="rbac-stats" aria-label="شاخصهای استودیو"></section>
+        <p id="rbac-mode-note" class="rbac-banner" hidden></p>
+
+        <nav class="rbac-tabs" role="tablist" aria-label="بخشهای استودیوی RBAC">
+            <button type="button" role="tab" id="rbac-tab-products" aria-controls="rbac-panel-products" aria-selected="true" data-tab="products">محصولات سازمان</button>
+            <button type="button" role="tab" id="rbac-tab-roles" aria-controls="rbac-panel-roles" aria-selected="false" tabindex="-1" data-tab="roles">نقشها و مجوزها</button>
+            <button type="button" role="tab" id="rbac-tab-assignments" aria-controls="rbac-panel-assignments" aria-selected="false" tabindex="-1" data-tab="assignments">تخصیص به اعضا</button>
+            <button type="button" role="tab" id="rbac-tab-simulate" aria-controls="rbac-panel-simulate" aria-selected="false" tabindex="-1" data-tab="simulate">شبیهسازی و ممیزی</button>
+        </nav>
+
+        <p id="rbac-toast" class="rbac-toast" role="status" aria-live="polite" hidden></p>
+        <div id="rbac-loading" class="rbac-state" role="status">در حال بارگذاری استودیوی دسترسی…</div>
+        <div id="rbac-error" class="rbac-state rbac-state--error" role="alert" hidden></div>
+
+        <div id="rbac-panels">
+            <section id="rbac-panel-products" class="rbac-panel" role="tabpanel" aria-labelledby="rbac-tab-products" tabindex="0"></section>
+            <section id="rbac-panel-roles" class="rbac-panel" role="tabpanel" aria-labelledby="rbac-tab-roles" tabindex="0" hidden></section>
+            <section id="rbac-panel-assignments" class="rbac-panel" role="tabpanel" aria-labelledby="rbac-tab-assignments" tabindex="0" hidden></section>
+            <section id="rbac-panel-simulate" class="rbac-panel" role="tabpanel" aria-labelledby="rbac-tab-simulate" tabindex="0" hidden></section>
+        </div>
+    }
+
+    <div id="rbac-modal" class="rbac-modal" hidden>
+        <div class="rbac-modal__backdrop" data-close-modal="true"></div>
+        <div class="rbac-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="rbac-modal-title" tabindex="-1">
+            <header class="rbac-modal__head">
+                <h3 id="rbac-modal-title"></h3>
+                <button type="button" class="rbac-icon-btn" data-close-modal="true" aria-label="بستن پنجره">×</button>
+            </header>
+            <div id="rbac-modal-body" class="rbac-modal__body"></div>
+        </div>
+    </div>
+</div>
+
+<noscript>
+    <section class="rbac-state">
+        <h3>برای استفاده از استودیوی RBAC جاوااسکریپت را فعال کنید</h3>
+        <p>APIهای مدیریتی از مسیر <code dir="ltr">/api/rbac</code> و مستندات <code dir="ltr">docs/RBAC-STUDIO.fa.md</code> در دسترساند.</p>
+    </section>
+</noscript>
+
+@section Scripts {
+    <script src="~/js/rbac.js" asp-append-version="true"></script>
+}
