@@ -31,6 +31,10 @@ public sealed class RbacStudioApi(RbacStudioStore store) : ControllerBase
     public IActionResult Assign(Guid tenantId, [FromBody] RbacAssignmentCommand command)
         => Run(() => Ok(store.Assign(User, tenantId, command)));
 
+    [HttpPost("tenants/{tenantId:guid}/assignments/bulk"), ValidateAntiForgeryToken]
+    public IActionResult AssignBulk(Guid tenantId, [FromBody] RbacAssignmentCommand command)
+        => Run(() => Ok(store.AssignMany(User, tenantId, command)));
+
     [HttpPost("tenants/{tenantId:guid}/assignments/{id}/revoke"), ValidateAntiForgeryToken]
     public IActionResult Revoke(Guid tenantId, string id, [FromBody] RbacReasonCommand command)
         => Run(() => Ok(store.Revoke(User, tenantId, id, command.Reason)));

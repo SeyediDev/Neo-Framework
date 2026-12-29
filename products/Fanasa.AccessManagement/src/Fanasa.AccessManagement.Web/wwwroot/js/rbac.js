@@ -24,6 +24,8 @@
     roleApp: '',
     assignmentApp: '',
     decision: null,
+    auditKind: 'all',
+    auditSearch: '',
     modalReturnFocus: null,
     toastTimer: null
   };
@@ -500,6 +502,16 @@
     const appSelect = h('select', {}, appOptions());
     appSelect.value = preset?.appKey || state.assignmentApp || choices[0].appKey;
     const memberSelect = h('select', {}, ...members().map(x => h('option', { value: x.subject, disabled: !x.active }, x.displayName + (x.active ? '' : ' (غیرفعال)'))));
+    const memberChecks = h('div', { class: 'rbac-permissions' });
+    members().filter(x => x.active).forEach(x => memberChecks.append(h('label', { class: 'rbac-check' },
+      h('input', { type: 'checkbox', value: x.subject }), x.displayName)));
+    const multi = h('input', { type: 'checkbox' });
+    const memberField = h('div', { class: 'rbac-field' }, h('span', { class: 'rbac-label' }, 'عضو سازمان'), memberSelect);
+    const multiToggle = () => {
+      clear(memberField).append(h('span', { class: 'rbac-label' }, multi.checked ? 'اعضای سازمان (چند انتخاب)' : 'عضو سازمان'),
+        multi.checked ? memberChecks : memberSelect);
+    };
+    multi.onchange = multiToggle;
     const roleSelect = h('select', {});
     const from = h('input', { type: 'datetime-local' }), to = h('input', { type: 'datetime-local' });
     const reason = h('textarea', { required: true, placeholder: 'دلیل تخصیص نقش…' });
@@ -513,18 +525,29 @@
     appSelect.onchange = fillRoles; fillRoles();
     const submit = h('button', { type: 'submit', class: 'rbac-btn rbac-btn--primary' }, 'تخصیص نقش');
     form.append(
-      h('div', { class: 'rbac-field-grid' }, field('محصول', appSelect), field('عضو سازمان', memberSelect), field('نقش', roleSelect)),
+      h('div', { class: 'rbac-field-grid' }, field('محصول', appSelect), memberField, field('نقش', roleSelect)),
+      h('label', { class: 'rbac-check' }, multi, h('span', {}, 'تخصیص همزمان به چند عضو (حداکثر ۵۰ نفر)')),
       h('div', { class: 'rbac-field-grid' }, field('آغاز اعتبار', from, 'خالی = اکنون'), field('پایان اعتبار', to, 'خالی = بدون پایان')),
       field('دلیل تخصیص', reason), errorBox(),
       h('div', { class: 'rbac-form-actions' }, h('button', { type: 'button', class: 'rbac-btn rbac-btn--ghost', 'data-close-modal': 'true' }, 'انصراف'), submit));
     form.addEventListener('submit', async event => {
       event.preventDefault(); setBusy(submit, true);
+      const subjects = [...memberChecks.querySelectorAll('input:checked')].map(x => x.value);
       try {
-        await post('/tenants/' + state.tenantId + '/assignments', {
-          appKey: appSelect.value, roleKey: roleSelect.value, subject: memberSelect.value,
-          validFrom: isoFromLocal(from.value), validTo: isoFromLocal(to.value), reason: reason.value
-        });
-        state.assignmentApp = appSelect.value; closeModal(); await refresh('نقش به عضو تخصیص یافت.');
+        if (multi.checked) {
+          if (!subjects.length) throw new Error('دستکم یک عضو را انتخاب کنید.');
+          await post('/tenants/' + state.tenantId + '/assignments/bulk', {
+            appKey: appSelect.value, roleKey: roleSelect.value, subject: '', subjects,
+            validFrom: isoFromLocal(from.value), validTo: isoFromLocal(to.value), reason: reason.value
+          });
+        } else {
+          await post('/tenants/' + state.tenantId + '/assignments', {
+            appKey: appSelect.value, roleKey: roleSelect.value, subject: memberSelect.value,
+            validFrom: isoFromLocal(from.value), validTo: isoFromLocal(to.value), reason: reason.value
+          });
+        }
+        state.assignmentApp = appSelect.value; closeModal();
+        await refresh(multi.checked ? `نقش به ${subjects.length} عضو تخصیص یافت.` : 'نقش به عضو تخصیص یافت.');
       } catch (ex) { showFormError(form, ex); } finally { setBusy(submit, false); }
     });
     openModal('تخصیص نقش', form);
@@ -569,10 +592,24 @@
         renderDecision(result, state.decision);
       } catch (ex) { showFormError(form, ex); } finally { setBusy(button, false); }
     });
-    const audits = (state.data.audit || []).map(a => [
-      fmtDate(a.at), chip(AUDIT_KIND[a.kind] || a.kind, a.kind.includes('revoked') || a.kind.includes('suspended') ? 'amber' : 'teal'),
-      a.appKey ? code(a.appKey) : '—', h('span', {}, a.summary), h('span', { class: 'rbac-small' }, a.reason), code(a.actor)
-    ]);
+    const auditSelect = h('select', { id: 'rbac-audit-kind' }, h('option', { value: 'all' }, 'همهٔ تغییرها'),
+      ...Object.entries(AUDIT_KIND).map(([key, label]) => h('option', { value: key }, label)));
+    auditSelect.value = state.auditKind;
+    const auditSearch = h('input', { type: 'search', placeholder: 'جستوجو در شرح، دلیل یا عامل', value: state.auditSearch });
+    const auditTable = h('div', { id: 'rbac-audit-table' });
+    const renderAudit = () => {
+      const term = state.auditSearch.trim().toLowerCase();
+      const audits = (state.data.audit || []).filter(a => (state.auditKind === 'all' || a.kind === state.auditKind)
+        && (!term || [a.summary, a.reason, a.actor, a.appKey].some(v => (v || '').toLowerCase().includes(term))))
+        .map(a => [
+          fmtDate(a.at), chip(AUDIT_KIND[a.kind] || a.kind, a.kind.includes('revoked') || a.kind.includes('suspended') ? 'amber' : 'teal'),
+          a.appKey ? code(a.appKey) : '—', h('span', {}, a.summary), h('span', { class: 'rbac-small' }, a.reason), code(a.actor)
+        ]);
+      clear(auditTable).append(table(['زمان', 'نوع', 'محصول', 'شرح', 'دلیل', 'عامل'], audits));
+    };
+    auditSelect.onchange = () => { state.auditKind = auditSelect.value; renderAudit(); };
+    auditSearch.oninput = () => { state.auditSearch = auditSearch.value; renderAudit(); };
+    renderAudit();
     clear(panel).append(
       section('شبیهسازی تصمیم دیتاپلین', 'ارزیابی فقطخواندنی است و هیچ رکوردی نمیسازد؛ اجرای واقعی مجوز بر عهدهٔ API همان محصول است.', null, form, result),
       section('دسترسی مؤثر اعضا', 'مجوزهای مؤثر از تخصیصهای فعال، نقش فعال و محصول فعال محاسبه میشوند.', null,
@@ -583,7 +620,7 @@
           m.permissions.length ? h('div', {}, ...m.permissions.slice(0, 6).map(x => chip(x, 'blue')), m.permissions.length > 6 ? ' و ' + num(m.permissions.length - 6) + ' مورد دیگر' : '') : '—'
         ]))),
       section('ممیزی تغییرات RBAC', 'همهٔ تغییرها با عامل، دلیل و زمان در همان تراکنش فابریک ثبت شدهاند.', null,
-        table(['زمان', 'نوع', 'محصول', 'شرح', 'دلیل', 'عامل'], audits)));
+        h('div', { class: 'rbac-toolbar' }, field('نوع تغییر', auditSelect), field('جستوجو', auditSearch)), auditTable));
     if (state.decision) renderDecision(result, state.decision);
   }
 

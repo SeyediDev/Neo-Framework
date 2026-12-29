@@ -59,7 +59,7 @@ public sealed record IgaRoleView(string RoleKey, string AppKey, string AppName, 
 
 public sealed record IgaEvidenceSource(string Title, string Path, string Note);
 
-public sealed record IgaStats(int Applications, int SsoEnforcedApplications, int MigrationRequiredApplications, int Roles, int ActiveRoles, int Identities, int ActiveIdentities, int Organizations, int Seats, int ActiveAppointments, int SeatBindings, int DirectAssignments, int EffectiveSeatAssignments, int EffectiveDirectAssignments, int MultiOrganizationIdentities, int MultiSeatIdentities, int AuditEvents, int LoginEvents);
+public sealed record IgaStats(int Applications, int SsoEnforcedApplications, int MigrationRequiredApplications, int Roles, int ActiveRoles, int Identities, int ActiveIdentities, int Organizations, int Seats, int ActiveAppointments, int SeatBindings, int DirectAssignments, int EffectiveSeatAssignments, int EffectiveDirectAssignments, int MultiOrganizationIdentities, int MultiSeatIdentities, int AuditEvents, int LoginEvents, int EffectiveRbacAssignments = 0);
 
 public sealed record IgaOverview(string GeneratedAt, IgaDirectoryInfo Directory, string RoleNamingPattern, Guid[] VisibleTenants, IgaOrganizationView[] Organizations, IgaIdentityView[] Identities, IgaApplicationView[] Applications, IgaRoleView[] Roles, IgaSeatBindingView[] SeatBindings, IgaDirectAssignment[] DirectAssignments, IgaAuditEvent[] Audit, IgaLoginEvent[] LoginEvents, IgaStats Stats, IgaEvidenceSource[] EvidenceSources, bool SeedData, IgaCallerAccess Access);
 

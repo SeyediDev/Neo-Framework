@@ -95,7 +95,7 @@ const output = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 
       await tab('assignments');
       await page.getByRole('button', { name: 'تخصیص نقش', exact: true }).click();
       await modal.waitFor({ state: 'visible' });
-      await modal.locator('select').nth(2).selectOption('dabir.' + slug);
+      await modal.locator('select').last().selectOption('dabir.' + slug);
       await modal.locator('textarea').fill('تخصیص آزمایشی نقش سازمانی');
       await modal.locator('button[type="submit"]').click();
       await modal.waitFor({ state: 'hidden', timeout: 15000 });
@@ -126,6 +126,30 @@ const output = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 
       await modal.waitFor({ state: 'hidden', timeout: 15000 });
       await page.waitForFunction(() => document.getElementById('rbac-panel-assignments')?.textContent?.includes('لغوشده'));
       assert.match(await page.locator('#rbac-panel-assignments').innerText(), /لغوشده/);
+    });
+
+    await check('bulk assignment and audit filtering work together', async () => {
+      await tab('assignments');
+      await page.getByRole('button', { name: 'تخصیص نقش', exact: true }).click();
+      await modal.waitFor({ state: 'visible' });
+      await modal.getByText('تخصیص همزمان به چند عضو').click();
+      const checks = modal.locator('.rbac-permissions input[type="checkbox"]');
+      await checks.nth(0).check();
+      await checks.nth(1).check();
+      await modal.locator('select').last().selectOption('dabir.tenant-admin');
+      await modal.locator('textarea').fill('تخصیص گروهی آزمایشی');
+      await modal.locator('button[type="submit"]').click();
+      await modal.waitFor({ state: 'hidden', timeout: 15000 });
+      await page.waitForFunction(() => document.getElementById('rbac-toast')?.textContent?.includes('عضو تخصیص یافت'));
+      assert.match(await page.locator('#rbac-toast').innerText(), /نقش به 2 عضو/);
+      await tab('simulate');
+      await page.locator('#rbac-audit-kind').selectOption('product.enabled');
+      assert.match(await page.locator('#rbac-audit-table').innerText(), /فعالسازی محصول/);
+      assert.equal((await page.locator('#rbac-audit-table').innerText()).includes('تعریف نقش'), false);
+      await page.locator('#rbac-audit-kind').selectOption('all');
+      await page.locator('input[type="search"]').fill('تخصیص گروهی آزمایشی');
+      await page.waitForTimeout(120);
+      assert.match(await page.locator('#rbac-audit-table').innerText(), /تخصیص گروهی آزمایشی/);
     });
 
     await check('tenant selector switches the scoped view without client errors', async () => {

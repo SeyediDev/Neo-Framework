@@ -90,6 +90,20 @@ static class RbacStudioTests
         check(scopedAssignments.Length == 2 && scopedAssignments.All(x => x.Effective), "active assignments with entitled products and active roles are effective");
         check(store.View(admin, tenant).Members.Single(x => x.Subject == "alice").RoleCount == 2, "member effective-role count is derived from assignments");
 
+        // Studio definitions are projected into the authoritative IGA access engine, without capability escalation.
+        db.Transaction(() => { db.Put("iga.identity", "alice", new IgaIdentity("alice", "alice", "علی حسینی", "alice@example.test", "active", "mock", true, now, "test")); return true; });
+        var projected = iga.Overview().Identities.Single(x => x.Subject == "alice");
+        check(projected.EffectiveGrants.Any(x => x.Source == "rbac" && x.RoleKey == role.RoleKey && x.TenantId == tenant), "studio assignments are projected into IGA effective grants");
+        check(iga.Overview().Stats.EffectiveRbacAssignments == 2, "IGA overview counts studio-derived effective grants");
+        check(iga.Decide(new("alice", "dabir", tenant, "dabir.reports.view")).MatchedGrants.Any(x => x.Source == "rbac"), "IGA data-plane decision consumes studio RBAC roles");
+        store.SetProduct(admin, tenant, new("access", true, "فعالسازی محصول فابریک هویت"));
+        Reject<UnauthorizedAccessException>(() => store.SaveRole(manager, tenant,
+            new(null, "access", "super", "مدیر کل", "", ["access.apps.manage"], "active", null, "تلاش ارتقای سطح دسترسی")), "tenant manager cannot define a role carrying platform-admin permission");
+        Reject<UnauthorizedAccessException>(() => store.Assign(manager, tenant,
+            new("access", "access.platform-admin", "alice", null, null, "تلاش ارتقای سطح دسترسی")), "tenant manager cannot grant the platform-admin catalogue role");
+        var aliceUser = new ClaimsPrincipal(new ClaimsIdentity([new("sub", "alice")], "test"));
+        check(!iga.GetCallerAccess(aliceUser).IsPlatformAdmin, "studio assignments never escalate IGA caller capabilities");
+
         // Decision preview is read-only, fail-closed and consistent with suspension/revocation.
         check(store.Decide(admin, tenant, new("alice", "dabir", null)).Decision == "Permit", "decision permits a member with effective roles");
         check(store.Decide(admin, tenant, new("alice", "dabir", "dabir.reports.view")).Reason == "permitted", "decision permits a covered permission");
@@ -108,7 +122,19 @@ static class RbacStudioTests
         store.SetProduct(admin, tenant, new("dabir", false, "تعلیق موقت قرارداد"));
         check(store.Decide(admin, tenant, new("alice", "dabir", null)).Reason == "product-not-entitled", "suspending a product invalidates its effective assignments immediately");
         check(store.View(admin, tenant).Assignments.All(x => !x.Effective), "suspension marks assignments ineffective without deleting them");
+        check(iga.Overview().Stats.EffectiveRbacAssignments == 0 && iga.Decide(new("alice", "dabir", tenant, "dabir.reports.view")).Reason == "no-role-assignment", "suspension and revocation remove studio grants from IGA decisions");
         check(store.View(admin, tenant).Audit.Length >= 7 && store.View(admin, tenant).Audit.All(x => x.Reason.Length >= 3), "every command leaves a tenant-scoped audit record with a reason");
+
+        // Bulk assignment is atomic, capped and scoped to the tenant.
+        Reject<ArgumentException>(() => store.AssignMany(admin, tenant,
+            new("access", "access.auditor", "alice", null, null, "تعداد زیاد", Enumerable.Range(0, 51).Select(x => "u" + x).ToArray())), "bulk assignment caps at 50 members");
+        var bulk = store.AssignMany(admin, tenant, new("access", "access.auditor", "alice", null, null, "تخصیص گروهی حسابرسان", ["alice", "bob"]));
+        check(bulk.Length == 2 && bulk.All(x => x.Status == RbacRules.Active && x.TenantId == tenant), "bulk assignment creates one audited record per member");
+        Reject<InvalidOperationException>(() => store.AssignMany(admin, tenant,
+            new("access", "access.auditor", "alice", null, null, "تخصیص تکراری", ["alice"])), "bulk assignment rejects an overlapping duplicate");
+        check(store.View(admin, tenant).Assignments.Count(x => x.Status == RbacRules.Active && x.AppKey == "access") == 2, "bulk assignments appear in the studio view");
+        check(iga.Overview().Identities.Single(x => x.Subject == "alice").EffectiveGrants
+            .Any(x => x.Source == "rbac" && x.RoleKey == "access.auditor"), "bulk assignments are projected into IGA effective access");
 
         // API boundary: read is scoped, writes are denied outside the caller's tenant.
         RbacStudioApi ApiFor(ClaimsPrincipal user) => new(store)
@@ -118,6 +144,7 @@ static class RbacStudioTests
         check(ApiFor(observer).Overview(tenant) is ObjectResult { StatusCode: 403 }, "observer without IGA access is denied by the API");
         check(ApiFor(manager).SetProduct(other, new("dabir", true, "تلاش بین سازمانی")) is ObjectResult { StatusCode: 403 }, "API rejects cross-tenant product writes");
         check(ApiFor(admin).Decide(tenant, new("alice", "dabir", null)) is OkObjectResult, "API exposes the read-only decision preview");
+        check(ApiFor(admin).AssignBulk(tenant, new("simorgh", "simorgh.cio", "alice", null, null, "تخصیص گروهی از API", ["bob"])) is OkObjectResult, "API exposes atomic bulk assignment");
     }
 
     private sealed class RbacClock(DateTimeOffset now) : TimeProvider

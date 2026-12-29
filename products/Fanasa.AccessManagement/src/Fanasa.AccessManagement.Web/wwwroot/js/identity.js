@@ -9,7 +9,7 @@
   const csrf = root.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
   const TABS = ['overview', 'people', 'apps', 'org', 'access', 'plane', 'evidence'];
   const ROLE_STATUS = { active: 'فعال', draft: 'پیش‌نویس', retired: 'بازنشسته' };
-  const SOURCE = { seat: 'سیت سازمانی', direct: 'تخصیص مستقیم' };
+  const SOURCE = { seat: 'سیت سازمانی', direct: 'تخصیص مستقیم', rbac: 'استودیوی RBAC' };
   const DECISION = { Permit: 'اجازه (Permit)', Deny: 'منع (Deny)' };
   const KIND_TONES = { 'seed.completed': 'violet', 'app.registered': 'lapis', 'app.sso-updated': 'teal', 'role.defined': 'teal', 'role.saved': 'teal', 'identity.created': 'lapis', 'seat.created': 'blue', 'seat.binding.created': 'violet', 'seat.binding.revoked': 'amber', 'seat.assigned': 'teal', 'seat.assignment.ended': 'amber', 'direct.assigned': 'teal', 'direct.revoked': 'rose' };
 

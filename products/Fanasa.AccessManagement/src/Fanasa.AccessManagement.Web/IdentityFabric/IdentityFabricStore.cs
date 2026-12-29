@@ -6,6 +6,7 @@ using Fanasa.AccessManagement.Web.Application.Tenancy;
 using Fanasa.AccessManagement.Web.Domain.Access;
 using Fanasa.AccessManagement.Web.Organization;
 using Fanasa.AccessManagement.Web.Persistence;
+using Fanasa.AccessManagement.Web.Rbac;
 
 namespace Fanasa.AccessManagement.Web.IdentityFabric;
 
@@ -23,6 +24,7 @@ public sealed class IgaFabricStore(FabricDatabase db, IAccessManagement access, 
     private const string RoleActive = "active";
     private const string SourceSeed = "seed-evidence";
     private const string SourceRuntime = "runtime";
+    private const string SourceRbac = RbacEntitlements.GrantSource;
 
     public IgaDirectoryInfo Directory => directory.Info;
 
@@ -479,6 +481,8 @@ public sealed class IgaFabricStore(FabricDatabase db, IAccessManagement access, 
         var apps = db.All<IgaApplication>("iga.application").ToDictionary(x => x.Key, StringComparer.OrdinalIgnoreCase);
         var roles = db.All<IgaRole>("iga.role").ToDictionary(x => x.RoleKey, StringComparer.Ordinal);
         var perTenant = EffectiveFor(subject, contexts, apps, roles, now)
+            // Capability resolution stays authoritative to IGA seats/direct grants; studio assignments only grant product access.
+            .Where(x => x.Source != SourceRbac)
             .Where(x => x.AppKey.Equals("access", StringComparison.OrdinalIgnoreCase))
             .GroupBy(x => x.TenantId)
             .ToDictionary(group => group.Key, group => group.SelectMany(x => x.Permissions).ToHashSet(StringComparer.OrdinalIgnoreCase));
@@ -560,7 +564,7 @@ public sealed class IgaFabricStore(FabricDatabase db, IAccessManagement access, 
             bindingRecords.Count(x => x.Status == RoleActive && visibleTenantIds.Contains(x.TenantId)), directVisible.Count(x => x.Status == RoleActive),
             activeGrants.Count(x => x.Source == "seat"), activeGrants.Count(x => x.Source == "direct"),
             identityViews.Count(x => x.OrganizationCount > 1), identityViews.Count(x => x.SeatCount > 1),
-            audit.Length, logins.Length);
+            audit.Length, logins.Length, activeGrants.Count(x => x.Source == SourceRbac));
         var visible = contexts.Select(x => x.Tenant.Id).ToArray();
         var access = callerAccess ?? new IgaCallerAccess(isAdmin, isAdmin, isAdmin, isAdmin, isAdmin, visible, visible, visible);
         return new IgaOverview(now.ToString("O"), directory.Info, IgaRoleNaming.Pattern, visible, organizationViews, identityViews, appViews, roleViews, bindingViews, directVisible, audit, logins, stats, [.. IdentityFabricSeed.EvidenceSources], db.Read<IgaSeedMarker>("iga.meta", "seed") is not null, access);
@@ -619,6 +623,9 @@ public sealed class IgaFabricStore(FabricDatabase db, IAccessManagement access, 
         var result = new List<IgaEffectiveGrant>();
         var directRecords = db.All<IgaDirectAssignment>("iga.direct").Where(x => x.Subject == subject && x.Status == RoleActive && InWindow(x.ValidFrom, x.ValidTo, now)).ToArray();
         var bindingRecords = db.All<IgaSeatBinding>("iga.seat-binding").Where(x => x.Status == RoleActive && InWindow(x.ValidFrom, x.ValidTo, now)).ToArray();
+        var studioRecords = db.All<RbacAssignment>(RbacEntitlements.AssignmentKind).Where(x => x.Subject == subject
+            && x.Status == RbacRules.Active && InWindow(x.ValidFrom, x.ValidTo, now)).ToArray();
+        RbacRole[] studioRoles = studioRecords.Length == 0 ? [] : db.All<RbacRole>(RbacEntitlements.RoleKind);
         foreach (var ctx in contexts)
         {
             if (!ctx.ActiveMembers.Contains(subject)) continue;
@@ -641,6 +648,24 @@ public sealed class IgaFabricStore(FabricDatabase db, IAccessManagement access, 
                     if (binding.ValidTo.HasValue && (!to.HasValue || binding.ValidTo < to)) to = binding.ValidTo;
                     result.Add(Grant(ctx.Tenant, app, role, "seat", binding.Id, position.Id, position.Name, units.GetValueOrDefault(position.UnitId)?.Name, binding.Scope, from, to));
                 }
+            }
+            // RBAC studio assignments are projected into the same effective access used by the data plane.
+            foreach (var assignment in studioRecords.Where(x => x.TenantId == ctx.Tenant.Id))
+            {
+                if (!apps.TryGetValue(assignment.AppKey, out var app) || !app.Active) continue;
+                if (!RbacEntitlements.Resolve(db, access, ctx.Tenant.Id, app, now).Entitled) continue;
+                IgaRole? role = roles.TryGetValue(assignment.RoleKey, out var catalogRole)
+                    && catalogRole.AppKey == app.Key && catalogRole.Status == RoleActive ? catalogRole : null;
+                if (role is null)
+                {
+                    var custom = studioRoles.FirstOrDefault(x => x.TenantId == ctx.Tenant.Id && x.RoleKey == assignment.RoleKey
+                        && x.AppKey == app.Key && x.Status == RbacRules.Active);
+                    if (custom is null) continue;
+                    role = new IgaRole(custom.RoleKey, custom.AppKey, custom.Slug, custom.BasedOn ?? "", custom.DisplayName,
+                        custom.Description, custom.Permissions, ScopeOrganization, RoleActive, custom.Version, "استودیوی RBAC", custom.UpdatedAt);
+                }
+                result.Add(Grant(ctx.Tenant, app, role, SourceRbac, assignment.Id, null, null, null,
+                    ScopeOrganization, assignment.ValidFrom, assignment.ValidTo));
             }
         }
         return [.. result.OrderBy(x => x.AppName).ThenBy(x => x.RoleName).ThenBy(x => x.TenantName)];

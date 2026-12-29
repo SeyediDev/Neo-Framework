@@ -33,7 +33,7 @@ public sealed record RbacStudioView(DateTimeOffset GeneratedAt, Guid TenantId, s
 public sealed record RbacProductCommand(string AppKey, bool Active, string Reason);
 public sealed record RbacRoleCommand(string? Id, string AppKey, string Slug, string DisplayName, string Description,
     string[] Permissions, string Status, string? BasedOn, string Reason);
-public sealed record RbacAssignmentCommand(string AppKey, string RoleKey, string Subject, DateTimeOffset? ValidFrom, DateTimeOffset? ValidTo, string Reason);
+public sealed record RbacAssignmentCommand(string AppKey, string RoleKey, string Subject, DateTimeOffset? ValidFrom, DateTimeOffset? ValidTo, string Reason, string[]? Subjects = null);
 public sealed record RbacReasonCommand(string Reason);
 public sealed record RbacDecisionCommand(string Subject, string AppKey, string? Permission);
 public sealed record RbacEffectiveRole(string RoleKey, string RoleName, string Origin, string[] Permissions);

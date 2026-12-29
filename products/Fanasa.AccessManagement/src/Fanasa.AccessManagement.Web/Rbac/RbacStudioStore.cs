@@ -12,29 +12,18 @@ namespace Fanasa.AccessManagement.Web.Rbac;
 /// </summary>
 public sealed class RbacStudioStore(FabricDatabase db, IAccessManagement access, IgaFabricStore iga, TimeProvider clock)
 {
-    private const string KindProduct = "rbac.tenant-product";
-    private const string KindRole = "rbac.role";
-    private const string KindAssignment = "rbac.assignment";
-    private const string KindAudit = "rbac.audit";
+    private const string KindProduct = RbacEntitlements.ProductKind;
+    private const string KindRole = RbacEntitlements.RoleKind;
+    private const string KindAssignment = RbacEntitlements.AssignmentKind;
+    private const string KindAudit = RbacEntitlements.AuditKind;
 
     public IgaCallerAccess Caller(ClaimsPrincipal? user) => iga.GetCallerAccess(user);
 
-    private static string ProductKey(Guid tenantId, string appKey) => tenantId.ToString("N") + ":" + appKey;
-    private static string RoleId(Guid tenantId, string appKey, string slug) => tenantId.ToString("N") + ":" + appKey + ":" + slug;
+    private static string ProductKey(Guid tenantId, string appKey) => RbacEntitlements.ProductKey(tenantId, appKey);
+    private static string RoleId(Guid tenantId, string appKey, string slug) => RbacEntitlements.RoleId(tenantId, appKey, slug);
 
     private (string Status, string Source, bool Entitled) Entitlement(Guid tenantId, IgaApplication app, DateTimeOffset now)
-    {
-        var explicitRecord = db.Read<RbacTenantProduct>(KindProduct, ProductKey(tenantId, app.Key));
-        if (explicitRecord is not null)
-            return (explicitRecord.Status, explicitRecord.Source, explicitRecord.Status == RbacRules.Active);
-        var subscription = access.GetSubscriptions(tenantId).Any(x => x.ProductKey == app.ProductKey
-            && x.Status == RbacRules.Active && (!x.RenewsAt.HasValue || x.RenewsAt > now));
-        var contract = access.GetEntitlements(tenantId).Any(x => x.ProductKey == app.ProductKey
-            && x.Status == RbacRules.Active && (x.EffectiveTo is null || x.EffectiveTo > now));
-        return subscription || contract
-            ? (RbacRules.EntitledInherited, RbacRules.SourceContract, true)
-            : (RbacRules.EntitledNone, RbacRules.EntitledNone, false);
-    }
+        => RbacEntitlements.Resolve(db, access, tenantId, app, now);
 
     private void Audit(string actor, Guid tenantId, string? appKey, string kind, string summary, string reason, DateTimeOffset at)
     {
@@ -205,6 +194,8 @@ public sealed class RbacStudioStore(FabricDatabase db, IAccessManagement access,
         var description = (command.Description ?? "").Trim();
         var permissions = RbacRules.Permissions(command.Permissions);
         if (!IgaRoleNaming.IsValidSegment(slug)) throw new ArgumentException("شناسهٔ نقش باید با حرف کوچک انگلیسی شروع شود و فقط حروف، رقم و خط تیره داشته باشد.");
+        if (!caller.IsPlatformAdmin && permissions.Contains("access.apps.manage", StringComparer.OrdinalIgnoreCase))
+            throw new UnauthorizedAccessException("تعریف مجوز مدیریت پلتفرم فقط توسط مدیر پلتفرم مجاز است.");
         if (displayName.Length is < 2 or > 120) throw new ArgumentException("نام نقش باید بین ۲ تا ۱۲۰ نویسه باشد.");
         if (description.Length > 600) throw new ArgumentException("توضیح نقش بیش از حد طولانی است.");
         if (status is not (RbacRules.Draft or RbacRules.Active or RbacRules.Retired)) throw new ArgumentException("وضعیت نقش معتبر نیست.");
@@ -244,21 +235,30 @@ public sealed class RbacStudioStore(FabricDatabase db, IAccessManagement access,
     }
 
     public RbacAssignment Assign(ClaimsPrincipal user, Guid tenantId, RbacAssignmentCommand command)
+        => AssignMany(user, tenantId, command).Single();
+
+    public RbacAssignment[] AssignMany(ClaimsPrincipal user, Guid tenantId, RbacAssignmentCommand command)
     {
         var caller = Caller(user);
         RequireTenant(caller, tenantId);
         var appKey = RbacRules.AppKey(command.AppKey);
         var roleKey = (command.RoleKey ?? "").Trim();
-        var subject = (command.Subject ?? "").Trim();
+        var subjects = (command.Subjects is { Length: > 0 } ? command.Subjects : [command.Subject ?? ""])
+            .Select(x => (x ?? "").Trim()).Where(x => x.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
+        if (subjects.Length == 0) throw new ArgumentException("دستکم یک عضو برای تخصیص لازم است.");
+        if (subjects.Length > 50) throw new ArgumentException("حداکثر ۵۰ عضو در یک تخصیص گروهی مجاز است.");
         var reason = RbacRules.Reason(command.Reason);
         return db.Transaction(() =>
         {
             var app = RequireApp(appKey);
             var now = clock.GetUtcNow();
             RequireEntitled(tenantId, app, now);
-            var member = access.GetUsers(tenantId).FirstOrDefault(x => x.KeycloakSubject == subject)
-                ?? throw new KeyNotFoundException("کاربر در اعضای این سازمان یافت نشد.");
-            if (!member.IsActive) throw new InvalidOperationException("عضویت کاربر در سازمان غیرفعال است.");
+            var members = access.GetUsers(tenantId);
+            var resolved = subjects.Select(subject => (Subject: subject,
+                Member: members.FirstOrDefault(x => x.KeycloakSubject == subject)
+                    ?? throw new KeyNotFoundException("کاربر در اعضای این سازمان یافت نشد."))).ToArray();
+            foreach (var (_, member) in resolved)
+                if (!member.IsActive) throw new InvalidOperationException("عضویت کاربر در سازمان غیرفعال است.");
             var catalog = db.Read<IgaRole>("iga.role", roleKey);
             var custom = db.All<RbacRole>(KindRole).FirstOrDefault(x => x.TenantId == tenantId && x.RoleKey == roleKey);
             if (catalog is null && custom is null) throw new KeyNotFoundException("نقش فعالی برای این برنامه یافت نشد.");
@@ -267,20 +267,28 @@ public sealed class RbacStudioStore(FabricDatabase db, IAccessManagement access,
             var roleStatus = catalog?.Status ?? custom?.Status;
             if (roleStatus != RbacRules.Active)
                 throw new InvalidOperationException("نقش انتخابشده فعال نیست؛ نقش پیشنویس یا بازنشسته قابل تخصیص نیست.");
+            var grantedPermissions = catalog?.Permissions ?? custom?.Permissions ?? [];
+            if (!caller.IsPlatformAdmin && grantedPermissions.Contains("access.apps.manage", StringComparer.OrdinalIgnoreCase))
+                throw new UnauthorizedAccessException("تخصیص نقش مدیریت پلتفرم فقط توسط مدیر پلتفرم مجاز است.");
             var from = command.ValidFrom ?? now;
             var to = command.ValidTo;
             if (to.HasValue && to <= from) throw new ArgumentException("پایان اعتبار باید پس از آغاز باشد.");
-            var existing = db.All<RbacAssignment>(KindAssignment).Where(x => x.TenantId == tenantId && x.Subject == subject
+            var existing = db.All<RbacAssignment>(KindAssignment).Where(x => x.TenantId == tenantId
                 && x.AppKey == appKey && x.RoleKey == roleKey && x.Status == RbacRules.Active).ToArray();
-            if (existing.Any(x => (x.ValidTo is null || x.ValidTo > from) && (to is null || x.ValidFrom < to)))
-                throw new InvalidOperationException("تخصیص فعالی با همین نقش و بازهٔ همپوشان وجود دارد.");
             var actor = RbacRules.Actor(user);
-            var assignment = new RbacAssignment(Guid.NewGuid().ToString("N"), tenantId, appKey, roleKey, subject,
-                from, to, RbacRules.Active, actor, reason, now, null, null);
-            db.Put(KindAssignment, assignment.Id, assignment);
-            Audit(actor, tenantId, appKey, "assignment.created",
-                $"نقش {roleKey} به {member.DisplayName ?? subject} در برنامهٔ «{app.DisplayName}» تخصیص یافت.", reason, now);
-            return assignment;
+            var created = new List<RbacAssignment>();
+            foreach (var (subject, member) in resolved)
+            {
+                if (existing.Any(x => x.Subject == subject && (x.ValidTo is null || x.ValidTo > from) && (to is null || x.ValidFrom < to)))
+                    throw new InvalidOperationException("تخصیص فعالی با همین نقش و بازهٔ همپوشان وجود دارد.");
+                var assignment = new RbacAssignment(Guid.NewGuid().ToString("N"), tenantId, appKey, roleKey, subject,
+                    from, to, RbacRules.Active, actor, reason, now, null, null);
+                db.Put(KindAssignment, assignment.Id, assignment);
+                Audit(actor, tenantId, appKey, "assignment.created",
+                    $"نقش {roleKey} به {member.DisplayName ?? subject} در برنامهٔ «{app.DisplayName}» تخصیص یافت.", reason, now);
+                created.Add(assignment);
+            }
+            return created.ToArray();
         });
     }
 
