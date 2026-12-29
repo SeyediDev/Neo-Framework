@@ -566,8 +566,27 @@ public sealed class IgaFabricStore(FabricDatabase db, IAccessManagement access, 
             identityViews.Count(x => x.OrganizationCount > 1), identityViews.Count(x => x.SeatCount > 1),
             audit.Length, logins.Length, activeGrants.Count(x => x.Source == SourceRbac));
         var visible = contexts.Select(x => x.Tenant.Id).ToArray();
-        var access = callerAccess ?? new IgaCallerAccess(isAdmin, isAdmin, isAdmin, isAdmin, isAdmin, visible, visible, visible);
-        return new IgaOverview(now.ToString("O"), directory.Info, IgaRoleNaming.Pattern, visible, organizationViews, identityViews, appViews, roleViews, bindingViews, directVisible, audit, logins, stats, [.. IdentityFabricSeed.EvidenceSources], db.Read<IgaSeedMarker>("iga.meta", "seed") is not null, access);
+        var resolvedAccess = callerAccess ?? new IgaCallerAccess(isAdmin, isAdmin, isAdmin, isAdmin, isAdmin, visible, visible, visible);
+        var subjectCandidates = new Dictionary<string, (string DisplayName, string? Username, string? Email, string Status, string Directory, bool HasIdentity, HashSet<Guid> Tenants)>(StringComparer.Ordinal);
+        foreach (var identity in identityRecords)
+            subjectCandidates[identity.Subject] = (identity.DisplayName, identity.Username, identity.Email, identity.Status,
+                identity.Directory, true, new HashSet<Guid>());
+        foreach (var ctx in contexts)
+        {
+            foreach (var member in access.GetUsers(ctx.Tenant.Id).Where(x => x.IsActive))
+            {
+                if (!subjectCandidates.TryGetValue(member.KeycloakSubject, out var candidate))
+                {
+                    candidate = (member.DisplayName ?? member.KeycloakSubject, null, null, "active", "tenant-membership", false, new HashSet<Guid>());
+                    subjectCandidates[member.KeycloakSubject] = candidate;
+                }
+                candidate.Tenants.Add(ctx.Tenant.Id);
+            }
+        }
+        var subjects = subjectCandidates.OrderBy(x => x.Value.DisplayName).Select(x => new IgaSubjectView(x.Key,
+            x.Value.Username ?? x.Key, x.Value.DisplayName, x.Value.Email ?? "", x.Value.Status, x.Value.Directory,
+            x.Value.HasIdentity ? "iga-identity" : "tenant-membership", [.. x.Value.Tenants.OrderBy(id => id)], x.Value.HasIdentity)).ToArray();
+        return new IgaOverview(now.ToString("O"), directory.Info, IgaRoleNaming.Pattern, visible, organizationViews, identityViews, appViews, roleViews, bindingViews, directVisible, audit, logins, stats, [.. IdentityFabricSeed.EvidenceSources], db.Read<IgaSeedMarker>("iga.meta", "seed") is not null, resolvedAccess, subjects);
     }
 
     public IgaDecisionResult Decide(IgaDecisionRequest request, Guid[]? allowedTenants = null, bool isAdmin = true)
@@ -578,13 +597,14 @@ public sealed class IgaFabricStore(FabricDatabase db, IAccessManagement access, 
         var permission = string.IsNullOrWhiteSpace(request.Permission) ? null : request.Permission.Trim();
         IgaDecisionResult Deny(string reason, string explanation) => new("Deny", reason, explanation, now, true, [], []);
         var identity = db.Read<IgaIdentity>("iga.identity", subject);
-        if (identity is null) return Deny("identity-not-found", "هویت با این شناسه در فابریک هویت تعریف نشده است.");
-        if (identity.Status != "active") return Deny("identity-inactive", "هویت غیرفعال است و هیچ دسترسی‌ای دریافت نمی‌کند.");
+        var contexts = BuildContexts(allowedTenants, isAdmin, now);
+        if (identity is null && !contexts.Any(x => x.ActiveMembers.Contains(subject)))
+            return Deny("identity-not-found", "هویت با این شناسه در فابریک هویت تعریف نشده و عضو فعالی از سازمان‌های مجاز نیست.");
+        if (identity is not null && identity.Status != "active") return Deny("identity-inactive", "هویت غیرفعال است و هیچ دسترسی‌ای دریافت نمی‌کند.");
         var app = db.Read<IgaApplication>("iga.application", appKey);
         if (app is null) return Deny("application-not-found", "برنامه در کاتالوگ IGA ثبت نشده است.");
         if (!app.Active) return Deny("application-inactive", "برنامه غیرفعال است.");
         if (app.SsoMode != "oidc-pkce" || app.SsoStatus != "enforced") return Deny("sso-migration-required", "این برنامه هنوز به SSO مرکزی متصل نشده است؛ طبق الزام IGA ورود و صدور دسترسی فقط از طریق SSO مجاز است و تا تکمیل مهاجرت، تصمیم منع است.");
-        var contexts = BuildContexts(allowedTenants, isAdmin, now);
         if (request.TenantId.HasValue)
         {
             if (!contexts.Any(x => x.Tenant.Id == request.TenantId.Value)) return Deny("organization-not-allowed", "سازمان انتخاب‌شده در دسترس این ارزیابی نیست.");

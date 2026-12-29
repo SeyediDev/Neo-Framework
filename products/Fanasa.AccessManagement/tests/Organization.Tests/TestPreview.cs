@@ -57,7 +57,8 @@ static class TestPreview
         builder.Services.AddSingleton<IAccessManagement>(access); builder.Services.AddSingleton(store);
         var sso = new SsoDirectory(new HttpClient(), builder.Configuration);
         var identityFabric = new IgaFabricStore(database, access, store, TimeProvider.System, sso);
-        identityFabric.EnsureSeed("preview");
+        if (Environment.GetEnvironmentVariable("FANASA_PREVIEW_CATALOG_ONLY") == "1") identityFabric.EnsureCatalog("preview");
+        else identityFabric.EnsureSeed("preview");
         builder.Services.AddSingleton<ISsoDirectory>(sso);
         builder.Services.AddSingleton(identityFabric);
         builder.Services.AddSingleton<RbacStudioStore>();

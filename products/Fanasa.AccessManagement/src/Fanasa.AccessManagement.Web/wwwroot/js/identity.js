@@ -219,6 +219,11 @@
   function identityOptions(selected) {
     return d().identities.map(identity => new Option(identity.displayName + ' — ' + identity.username, identity.subject, false, identity.subject === selected));
   }
+  function subjectOptions(selected) {
+    return (d().subjects || d().identities).map(item => new Option(
+      item.displayName + ' — ' + (item.username || item.subject) + (item.hasIgaIdentity === false ? ' (عضو سازمان)' : ''),
+      item.subject, false, item.subject === selected));
+  }
   function appOptions(selected) {
     return d().applications.map(app => new Option(app.displayName + (app.ssoStatus === 'enforced' ? '' : ' · مهاجرت SSO لازم'), app.key, false, app.key === selected));
   }
@@ -231,7 +236,7 @@
   function ensureSelections() {
     const data = d();
     if (!findIdentity(state.selectedPerson)) {
-      state.selectedPerson = (findIdentity('demo') || data.identities.find(x => x.status === 'active') || data.identities[0])?.subject || null;
+      state.selectedPerson = (findIdentity('demo') || data.identities.find(x => x.status === 'active') || data.identities[0])?.subject || (data.subjects || [])[0]?.subject || null;
     }
     if (!findApp(state.selectedApp)) state.selectedApp = findApp('access')?.key || data.applications[0]?.key || null;
     if (!findOrg(state.selectedOrg)) state.selectedOrg = findOrgByKey('entekhab-group')?.tenantId || data.organizations[0]?.tenantId || null;
@@ -741,7 +746,11 @@
       h('div', { class: 'iga-note' }, 'ارزیابی دیتاپلین فقط‌خواندنی است و وضعیت را تغییر نمی‌دهد. تصمیم Permit به‌تنهایی اجرای عملیات در محصول مقصد نیست؛ هر محصول باید مجوز را در API خود اعمال کند.'),
       migration.length ? h('div', { class: 'iga-note iga-note--warn' }, 'برنامه‌های نیازمند مهاجرت SSO: ' + migration.map(a => a.displayName + ' (' + a.key + ')').join('، ') + '. تا ثبت شاهد اتصال، تصمیم آن‌ها منع است.') : null);
 
-    const subjectSelect = h('select', { id: 'iga-plane-subject', name: 'subject', required: true }, identityOptions(state.selectedPerson));
+    const subjectSelect = h('select', { id: 'iga-plane-subject', name: 'subject' }, subjectOptions(state.selectedPerson || state.accessSubject));
+    const freeSubject = h('input', { id: 'iga-plane-subject-free', name: 'subjectFree', dir: 'ltr', autocomplete: 'off', placeholder: 'شناسهٔ subject کاربر (مثلاً شناسهٔ Keycloak)' });
+    const subjectHint = (d().subjects || []).length
+      ? 'اگر هویت در فهرست نیست، شناسهٔ subject را مستقیم وارد کنید تا عضویت و نقش‌های مؤثر بررسی شود.'
+      : 'هیچ هویت یا عضو ثبت‌شده‌ای نیست؛ شناسهٔ subject را مستقیم وارد کنید و درخواست را ارسال کنید.';
     const appSelect = h('select', { id: 'iga-plane-app', name: 'appKey', required: true }, appOptions(state.selectedApp || 'dabir'));
     const tenantSelect = h('select', { id: 'iga-plane-tenant', name: 'tenantId' }, h('option', { value: '' }, 'همهٔ سازمان‌های مجاز'), orgOptions(state.selectedOrg));
     const permissionInput = h('input', { id: 'iga-plane-permission', name: 'permission', type: 'text', placeholder: 'خالی یعنی هر مجوزی از برنامه کافی است', list: 'iga-plane-permissions', autocomplete: 'off' });
@@ -752,6 +761,7 @@
     const resultBox = h('div', { id: 'iga-plane-result', 'aria-live': 'polite' });
     const decisionForm = h('form', { id: 'iga-decision-form', class: 'iga-decision-form' },
       field('هویت (subject)', subjectSelect),
+      field('شناسهٔ هویت دلخواه', freeSubject, subjectHint),
       h('div', { class: 'iga-form-row' }, field('برنامه', appSelect), field('سازمان', tenantSelect)),
       field('مجوز مشخص (اختیاری)', permissionInput, 'اگر خالی بماند، داشتن حداقل یک نقش فعال از برنامه کافی است.'),
       datalist, errorNode,
@@ -761,7 +771,9 @@
       errorNode.hidden = true;
       setBusy(submit, true, 'در حال ارزیابی…');
       try {
-        const request = { subject: subjectSelect.value, appKey: appSelect.value, tenantId: tenantSelect.value || null, permission: permissionInput.value.trim() || null };
+        const subject = freeSubject.value.trim() || subjectSelect.value;
+        if (!subject) throw new Error('هویت را انتخاب کنید یا شناسهٔ subject را وارد کنید.');
+        const request = { subject, appKey: appSelect.value, tenantId: tenantSelect.value || null, permission: permissionInput.value.trim() || null };
         const result = await post('/decisions', request);
         state.lastDecision = { request, result };
         renderDecisionResult(resultBox, state.lastDecision);
@@ -1141,7 +1153,9 @@
     byId('iga-quick-decide')?.addEventListener('click', () => {
       setTab('plane');
       const target = byId('iga-plane-subject');
-      if (target) target.focus({ preventScroll: false });
+      const free = byId('iga-plane-subject-free');
+      const focusTarget = target?.options.length ? target : free;
+      if (focusTarget) focusTarget.focus({ preventScroll: false });
     });
   }
 

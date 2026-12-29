@@ -50,9 +50,15 @@ static class RbacStudioTests
         check(initial.Roles.Length >= 54 && initial.Roles.All(x => x.Origin == RbacRules.OriginCatalog), "global IGA role catalogue is visible read-only inside a tenant");
         check(initial.Capabilities.CanEdit && initial.Tenants.Any(x => x.Id == tenant && x.Selected), "platform admin can author RBAC for the selected tenant");
         check(initial.Assignments.Length == 0 && initial.Stats.CustomRoles == 0, "a fresh tenant has no organization roles or assignments");
-        Reject<UnauthorizedAccessException>(() => store.View(observer, tenant), "a caller without an effective IGA role cannot read the studio");
-        Reject<UnauthorizedAccessException>(() => store.View(manager, other), "tenant-scoped caller cannot read another organization");
+        Reject<UnauthorizedAccessException>(() => store.View(observer, tenant), "a caller without an effective IGA role cannot read the studio");        Reject<UnauthorizedAccessException>(() => store.View(manager, other), "tenant-scoped caller cannot read another organization");
         check(store.View(manager, tenant).Capabilities.CanEdit && store.View(manager, tenant).Tenants.Single(x => x.Selected).Id == tenant, "legacy tenancy.manage unlocks editing for its own tenant only");
+
+        // A catalog-only deployment has no iga.identity records; decision candidates come from authoritative memberships.
+        var candidates = iga.Overview().Subjects ?? [];
+        check(candidates.Any(x => x.Subject == "alice" && !x.HasIgaIdentity && x.TenantIds.Contains(tenant)), "catalog-only overview offers tenant members as decision subjects");
+        check(candidates.Any(x => x.Subject == "carol" && x.TenantIds.Contains(other)), "decision candidates stay scoped to visible tenants");
+        check(iga.Decide(new("bob", "dabir", tenant, null)).Reason == "no-role-assignment", "decision evaluates a membership-only subject instead of identity-not-found");
+        check(iga.Decide(new("missing-user", "dabir", tenant, null)).Reason == "identity-not-found", "unknown subject is still denied");
 
         // Product entitlements are explicit, audited and gated by reason.
         Reject<ArgumentException>(() => store.SetProduct(admin, tenant, new("dabir", true, "x")), "short reason is rejected");
